@@ -1,0 +1,23 @@
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { CommonModule } from '@angular/common';
+
+@Component({
+  selector: 'app-static-text-input',
+  imports: [CommonModule],
+  templateUrl: './static-text-input.component.html',
+  styleUrl: './static-text-input.component.css'
+})
+export class StaticTextInputComponent {
+  @Input() label?: string;
+  @Input() placeholder: string = '';
+  @Input() value: string = '';
+  @Input() disabled: boolean = false;
+
+  @Output() valueChange = new EventEmitter<string>();
+
+  onInput(val: string | null): void {
+    this.value = val ?? '';
+    this.valueChange.emit(this.value);
+  }
+
+}
