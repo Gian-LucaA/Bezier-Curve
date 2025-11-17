@@ -2,6 +2,22 @@
   <div class="sidebar-header">
     <h2>Punkte der Kurve</h2>
   </div>
-  <app-static-text-input></app-static-text-input>
+  
+  <div>
+    Punkte
+    <ng-container *ngFor="let d of dots">
+      <div class="dot-entry">
+        {{d.id}}: 
+        <p>x:</p>
+        <app-static-text-input class="pos-input" [value]="d.x.toFixed(2)"></app-static-text-input>
+         
+        <p>y:</p>
+        <app-static-text-input class="pos-input" [value]="d.y.toFixed(2)"></app-static-text-input>
+      </div>
+    </ng-container>
+  </div>
+
+
+  <ng-content></ng-content>
 
 </div>

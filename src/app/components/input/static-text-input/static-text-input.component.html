@@ -1,9 +1,12 @@
 <div>
 	<label *ngIf="label">{{ label }}</label>
 	<input
+		#input
 		type="text"
 		[placeholder]="placeholder"
 		[value]="value"
 		[disabled]="disabled"
+		(change)="value = input.value"
+		class="input"
 	/>
 </div>

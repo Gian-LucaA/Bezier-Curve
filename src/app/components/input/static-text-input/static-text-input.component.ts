@@ -3,9 +3,10 @@ import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-static-text-input',
+  standalone: true,
   imports: [CommonModule],
   templateUrl: './static-text-input.component.html',
-  styleUrl: './static-text-input.component.css'
+  styleUrls: ['./static-text-input.component.css']
 })
 export class StaticTextInputComponent {
   @Input() label?: string;

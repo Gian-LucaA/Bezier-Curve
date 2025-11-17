@@ -1,7 +1,24 @@
-<div class="background">
-
+<div #bg class="background">
+  <svg class="overlay" (click)="onOverlayClick($event)" tabindex="0">
+    <g *ngFor="let d of dots">
+      <circle [attr.cx]="d.x * scale" [attr.cy]="d.y * scale" fill="red" r="8"></circle>
+      <text [attr.x]="d.x  * scale" [attr.y]="d.y * scale" dy=".35em" fill="black" font-size="10" text-anchor="middle">{{d.id}}</text>
+    </g>
+  </svg>
 </div>
 
-<app-sidebar></app-sidebar>
+<app-sidebar [dots]="dots">
+  <div>
+  <button (click)="mode='add'" [class.active]="mode==='add'">Add</button>
+  <button (click)="mode='remove'" [class.active]="mode==='remove'">Remove</button>
+  <button (click)="clearDots()" [disabled]="dots.length===0">Clear</button>
+  </div>
+  <div>
+    Zoom:
+    <button (click)="setScale(scale - 0.1)">-</button>
+    <button (click)="setScale(scale + 0.1)">+</button>
+  </div>
+  
+</app-sidebar>
 
 <router-outlet />
