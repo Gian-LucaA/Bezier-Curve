@@ -1,6 +1,12 @@
-import { Component, ViewChild, ElementRef, Renderer2, OnInit } from '@angular/core';
+import {
+  Component,
+  ViewChild,
+  ElementRef,
+  Renderer2,
+  OnInit,
+} from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { SidebarComponent } from "./components/sidebar/sidebar.component";
+import { SidebarComponent } from './components/sidebar/sidebar.component';
 import { Dot } from './models/dot.model';
 import { NgForOf } from '@angular/common';
 
@@ -9,7 +15,7 @@ import { NgForOf } from '@angular/common';
   standalone: true,
   imports: [RouterOutlet, SidebarComponent, NgForOf],
   templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+  styleUrls: ['./app.component.css'],
 })
 export class AppComponent implements OnInit {
   @ViewChild('bg', { static: true }) bg!: ElementRef<HTMLElement>;
@@ -29,7 +35,11 @@ export class AppComponent implements OnInit {
     const raw = localStorage.getItem('dots');
     if (raw) this.dots = JSON.parse(raw);
     if (this.dots && this.dots.length) {
-      this.dots = this.dots.map(d => ({ ...d, x: this.snapToGrid(d.x), y: this.snapToGrid(d.y) }));
+      this.dots = this.dots.map((d) => ({
+        ...d,
+        x: this.snapToGrid(d.x),
+        y: this.snapToGrid(d.y),
+      }));
       this.save();
     }
   }
@@ -47,16 +57,29 @@ export class AppComponent implements OnInit {
     this.renderer.setStyle(bgEl, '--dot-spacing', spacingPx);
     this.renderer.setStyle(bgEl, '--dot-size', dotSizePx);
 
-    this.renderer.setStyle(bgEl, 'background-size', `${spacing}px ${spacing}px`);
-    this.renderer.setStyle(bgEl, 'background-position', `${spacing / 2}px ${spacing / 2}px`);
-    this.renderer.setStyle(bgEl, 'background-image',
-      `radial-gradient(var(--dot-color) ${dotSizePx}, transparent calc(${dotSizePx} + 1px))`);
+    this.renderer.setStyle(
+      bgEl,
+      'background-size',
+      `${spacing}px ${spacing}px`
+    );
+    this.renderer.setStyle(
+      bgEl,
+      'background-position',
+      `${spacing / 2}px ${spacing / 2}px`
+    );
+    this.renderer.setStyle(
+      bgEl,
+      'background-image',
+      `radial-gradient(var(--dot-color) ${dotSizePx}, transparent calc(${dotSizePx} + 1px))`
+    );
   }
 
-  save() { localStorage.setItem('dots', JSON.stringify(this.dots)); }
+  save() {
+    localStorage.setItem('dots', JSON.stringify(this.dots));
+  }
 
-  private svgPoint(event: MouseEvent): {x:number,y:number} {
-    const svg = (event.currentTarget as unknown as SVGSVGElement);
+  private svgPoint(event: MouseEvent): { x: number; y: number } {
+    const svg = event.currentTarget as unknown as SVGSVGElement;
     const pt = svg.createSVGPoint();
     pt.x = event.clientX;
     pt.y = event.clientY;
@@ -76,7 +99,7 @@ export class AppComponent implements OnInit {
     const snappedY = this.snapToGrid(logicalY);
 
     const d: Dot = { id: `${this.dots.length}`, x: snappedX, y: snappedY };
-    
+
     this.dots.push(d);
     this.save();
   }
@@ -85,7 +108,7 @@ export class AppComponent implements OnInit {
     const n = this.baseSpacing;
     return Math.round(value / n) * n;
   }
-  
+
   clearDots(confirmBefore = false): void {
     if (confirmBefore && !window.confirm('Alle Punkte löschen?')) {
       return;
@@ -95,4 +118,18 @@ export class AppComponent implements OnInit {
       this.save();
     }
   }
+  removeLastDot(confirmBefore = false): void {
+    if (this.dots.length === 0) {
+      return;
+    }
+    if (confirmBefore && !window.confirm('Letzten Punkt entfernen?')) {
+      return;
+    }
+    this.dots.pop();
+    if (typeof this.save === 'function') {
+      this.save();
+    }
+  }
+
+  showKonvexHull(): void {}
 }
