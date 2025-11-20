@@ -12,7 +12,7 @@
     bottom: 10px;
     border-radius: 25px;
     padding: 20px;
-    overflow: scroll;
+    overflow-y: scroll;
 }
 
 .dot-entry {

@@ -136,13 +136,13 @@ export class AppComponent implements OnInit {
     }
     this.dots.pop();
     this.lines = [];
-    this.showConvexHull();
+    this.showCurve();
     if (typeof this.save === 'function') {
       this.save();
     }
   }
 
-  showConvexHull(): void {
+  showCurve(): void {
     this.lines = [];
 
     for (let i = 0; i < this.dots.length - 1; i++) {
@@ -205,7 +205,7 @@ export class AppComponent implements OnInit {
       color: 'blue',
     };
 
-    if (newLine.length < 10) {
+    if (newLine.length < 5) {
       this.lines.push(newLine);
     } else {
       const { left, right } = this.subdivide(points);
