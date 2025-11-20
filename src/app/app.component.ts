@@ -154,11 +154,12 @@ export class AppComponent implements OnInit {
         y1: p1.y,
         x2: p2.x,
         y2: p2.y,
+        length: Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2),
         color: 'black',
       });
     }
 
-    this.bezierN(this.dots, 4);
+    this.bezierN(this.dots);
 
     this.save();
   }
@@ -191,24 +192,26 @@ export class AppComponent implements OnInit {
     return { left, right };
   }
 
-  private bezierN(points: Point[], depth: number): void {
-    if (depth === 0) {
-      const p0 = points[0];
-      const pN = points[points.length - 1];
+  private bezierN(points: Point[]): void {
+    const p0 = points[0];
+    const pN = points[points.length - 1];
 
-      this.lines.push({
-        x1: p0.x,
-        y1: p0.y,
-        x2: pN.x,
-        y2: pN.y,
-        color: 'blue',
-      });
-      return;
+    const newLine: Line = {
+      x1: p0.x,
+      y1: p0.y,
+      x2: pN.x,
+      y2: pN.y,
+      length: Math.sqrt((pN.x - p0.x) ** 2 + (pN.y - p0.y) ** 2),
+      color: 'blue',
+    };
+
+    if (newLine.length < 10) {
+      this.lines.push(newLine);
+    } else {
+      const { left, right } = this.subdivide(points);
+
+      this.bezierN(left);
+      this.bezierN(right);
     }
-
-    const { left, right } = this.subdivide(points);
-
-    this.bezierN(left, depth - 1);
-    this.bezierN(right, depth - 1);
   }
 }
