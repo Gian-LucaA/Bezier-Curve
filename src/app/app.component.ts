@@ -7,8 +7,9 @@ import {
 } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
-import { Dot } from './models/dot.model';
+import { Point } from './models/point.model';
 import { NgForOf } from '@angular/common';
+import { Line } from './models/line.model';
 
 @Component({
   selector: 'app-root',
@@ -24,7 +25,8 @@ export class AppComponent implements OnInit {
   private baseDotSize = 2;
 
   title = 'cuv_bezier_praktikum';
-  dots: Dot[] = [];
+  dots: Point[] = [];
+  lines: Line[] = [];
   mode: 'add' | 'remove' = 'add';
   scale = 1;
 
@@ -98,7 +100,13 @@ export class AppComponent implements OnInit {
     const snappedX = this.snapToGrid(logicalX);
     const snappedY = this.snapToGrid(logicalY);
 
-    const d: Dot = { id: `${this.dots.length}`, x: snappedX, y: snappedY };
+    const d: Point = {
+      id: `P${this.dots.length}`,
+      x: snappedX,
+      y: snappedY,
+      depth: 0,
+      color: 'red',
+    };
 
     this.dots.push(d);
     this.save();
@@ -114,6 +122,7 @@ export class AppComponent implements OnInit {
       return;
     }
     this.dots = [];
+    this.lines = [];
     if (typeof this.save === 'function') {
       this.save();
     }
@@ -126,10 +135,80 @@ export class AppComponent implements OnInit {
       return;
     }
     this.dots.pop();
+    this.lines = [];
+    this.showConvexHull();
     if (typeof this.save === 'function') {
       this.save();
     }
   }
 
-  showKonvexHull(): void {}
+  showConvexHull(): void {
+    this.lines = [];
+
+    for (let i = 0; i < this.dots.length - 1; i++) {
+      const p1 = this.dots[i];
+      const p2 = this.dots[i + 1];
+
+      this.lines.push({
+        x1: p1.x,
+        y1: p1.y,
+        x2: p2.x,
+        y2: p2.y,
+        color: 'black',
+      });
+    }
+
+    this.bezierN(this.dots, 4);
+
+    this.save();
+  }
+
+  private subdivide(points: Point[]): { left: Point[]; right: Point[] } {
+    const layers: Point[][] = [];
+    layers.push(points);
+
+    while (layers[layers.length - 1].length > 1) {
+      const prev = layers[layers.length - 1];
+      const next: Point[] = [];
+
+      for (let i = 0; i < prev.length - 1; i++) {
+        next.push({
+          id: '',
+          x: (prev[i].x + prev[i + 1].x) / 2,
+          y: (prev[i].y + prev[i + 1].y) / 2,
+          depth: 0,
+          color: 'blue',
+        });
+      }
+
+      layers.push(next);
+    }
+
+    const left = layers.map((layer) => layer[0]);
+
+    const right = layers.map((layer) => layer[layer.length - 1]);
+
+    return { left, right };
+  }
+
+  private bezierN(points: Point[], depth: number): void {
+    if (depth === 0) {
+      const p0 = points[0];
+      const pN = points[points.length - 1];
+
+      this.lines.push({
+        x1: p0.x,
+        y1: p0.y,
+        x2: pN.x,
+        y2: pN.y,
+        color: 'blue',
+      });
+      return;
+    }
+
+    const { left, right } = this.subdivide(points);
+
+    this.bezierN(left, depth - 1);
+    this.bezierN(right, depth - 1);
+  }
 }

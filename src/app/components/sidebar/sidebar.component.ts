@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
-import { StaticTextInputComponent } from "../input/static-text-input/static-text-input.component";
-import { Dot } from '../../models/dot.model';
+import { StaticTextInputComponent } from '../input/static-text-input/static-text-input.component';
+import { Point } from '../../models/point.model';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -8,8 +8,8 @@ import { CommonModule } from '@angular/common';
   standalone: true,
   imports: [StaticTextInputComponent, CommonModule],
   templateUrl: './sidebar.component.html',
-  styleUrls: ['./sidebar.component.css']
+  styleUrls: ['./sidebar.component.css'],
 })
 export class SidebarComponent {
-  @Input() dots: Dot[] = [];
+  @Input() dots: Point[] = [];
 }
