@@ -8,13 +8,16 @@ import {
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
 import { Point } from './models/point.model';
-import { NgForOf } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { Line } from './models/line.model';
+import { pushIfNotExists } from './helper/arrayHelper';
+import { ModeSwitcherComponent } from "./components/input/mode-switcher/mode-switcher.component";
+import { ModeOption, modeOptions } from './models/modeOption.model';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, SidebarComponent, NgForOf],
+  imports: [RouterOutlet, SidebarComponent, CommonModule, ModeSwitcherComponent],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })
@@ -26,8 +29,15 @@ export class AppComponent implements OnInit {
 
   title = 'cuv_bezier_praktikum';
   dots: Point[] = [];
+  dotsOnCurve: Point[] = [];
+
   lines: Line[] = [];
-  mode: 'add' | 'remove' = 'add';
+  
+  visualizationDot?: Point;
+
+  modes: ModeOption[] = modeOptions;
+  mode: string = modeOptions[0].id;
+
   scale = 1;
 
   constructor(private renderer: Renderer2) {}
@@ -91,7 +101,11 @@ export class AppComponent implements OnInit {
   }
 
   onOverlayClick(event: MouseEvent) {
-    if (this.mode !== 'add') return;
+    if (this.mode == 'add') this.addDotToPosition(event);
+    if (this.mode == 'visualisation') this.addDotToLine(event);
+  }
+
+  private addDotToPosition(event: MouseEvent): void {   
     const p = this.svgPoint(event);
 
     const logicalX = p.x / this.scale;
@@ -112,6 +126,44 @@ export class AppComponent implements OnInit {
     this.save();
   }
 
+  private addDotToLine(event: MouseEvent): void {
+    const p = this.svgPoint(event);
+
+    const logicalX = p.x / this.scale;
+    const logicalY = p.y / this.scale;
+    
+    if (this.lines.length === 0) {
+      console.warn('No lines available to add a dot to.');
+      return;
+    }
+
+    let minDistance = Infinity;
+    let closestDot: Point | null = null;
+
+    for (const dot of this.dotsOnCurve) {
+      const distance = Math.sqrt(
+        (dot.x - logicalX) ** 2 + (dot.y - logicalY) ** 2
+      );
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestDot = dot;
+      }
+    }
+
+    if (closestDot && minDistance < 10) {
+      this.visualizationDot = closestDot;
+      this.save();
+    } else {
+      console.warn('No line close enough to add a dot to.');
+    }
+  }
+
+  showVisualisation(): void {
+    this.visualizationDot = undefined;
+    this.dotsOnCurve = [];
+    this.showCurve();
+  }
+
   private snapToGrid(value: number): number {
     const n = this.baseSpacing;
     return Math.round(value / n) * n;
@@ -127,6 +179,7 @@ export class AppComponent implements OnInit {
       this.save();
     }
   }
+
   removeLastDot(confirmBefore = false): void {
     if (this.dots.length === 0) {
       return;
@@ -162,6 +215,14 @@ export class AppComponent implements OnInit {
     this.bezierN(this.dots);
 
     this.save();
+  }
+
+  onClickPoint() {
+    if(this.mode === 'remove' && this.dots.length > 0) {
+      this.dots.pop();
+      this.lines = [];
+      this.save();
+    }
   }
 
   private subdivide(points: Point[]): { left: Point[]; right: Point[] } {
@@ -204,6 +265,9 @@ export class AppComponent implements OnInit {
       length: Math.sqrt((pN.x - p0.x) ** 2 + (pN.y - p0.y) ** 2),
       color: 'blue',
     };
+
+    pushIfNotExists(this.dotsOnCurve, p0);
+    pushIfNotExists(this.dotsOnCurve, pN);
 
     if (newLine.length < 5) {
       this.lines.push(newLine);

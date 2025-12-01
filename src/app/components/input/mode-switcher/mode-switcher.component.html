@@ -1,0 +1,12 @@
+<div class="mode-switcher" role="tablist" aria-label="Mode switcher">
+  <button *ngFor="let m of modes"
+          class="mode-btn"
+          [class.active]="selected === m.id"
+          (click)="select(m.id)"
+          (keydown)="onKey($event, m.id)"
+          [attr.aria-pressed]="selected === m.id"
+          title="{{m.title || m.label}}"
+          tabindex="0">
+    {{ m.label }}
+  </button>
+</div>
