@@ -6,26 +6,26 @@
     <line *ngFor="let l of visualizationLines" [attr.x1]="l.x1 * scale" [attr.y1]="l.y1 * scale"
       [attr.x2]="l.x2 * scale" [attr.y2]="l.y2 * scale" [attr.stroke]="l.color" stroke-width="2" stroke-dasharray="8" />
 
-    <g *ngFor="let d of dots" (click)="onClickPoint(d)">
-      <circle [attr.cx]="d.x * scale" [attr.cy]="d.y * scale" [attr.fill]="d.color" r="8"></circle>
-      <text [attr.x]="d.x  * scale" [attr.y]="d.y * scale" dy=".35em" fill="black" font-size="10"
-        text-anchor="middle">{{d.id}}</text>
+    <g *ngFor="let p of points" (click)="onClickPoint(p)">
+      <circle [attr.cx]="p.x * scale" [attr.cy]="p.y * scale" [attr.fill]="p.color" r="8"></circle>
+      <text [attr.x]="p.x  * scale" [attr.y]="p.y * scale" dy=".35em" fill="black" font-size="10"
+        text-anchor="middle">{{p.id}}</text>
     </g>
-    <g *ngIf="visualizationDot">
-      <circle [attr.cx]="visualizationDot.x * scale" [attr.cy]="visualizationDot.y * scale" stroke="red"
+    <g *ngIf="visualizationPoint">
+      <circle [attr.cx]="visualizationPoint.x * scale" [attr.cy]="visualizationPoint.y * scale" stroke="red"
         stroke-width="3" fill="none" r="12"></circle>
     </g>
   </svg>
 </div>
 
-<app-sidebar [dots]="dots">
+<app-sidebar [points]="points" (pointsChange)="onPointsUpdated($event)">
   <div>
     <app-mode-switcher [modes]="modes" [selected]="mode" (modeChange)="mode = $event"></app-mode-switcher>
   </div>
   <br>
   <div>
     Options:
-    <button (click)="clearDots()" [disabled]="dots.length===0">Clear</button>
+    <button (click)="clearPoints()" [disabled]="points.length===0">Clear</button>
   </div>
   <br>
   <div>
@@ -34,12 +34,12 @@
     <button (click)="setScale(scale + 0.1)">+</button>
   </div>
   <div>
-    <p>Show Bezier Curve</p>
+    <p>Show Bezier Curve:</p>
     <button (click)="showCurve()">Show Curve</button>
   </div>
   <div>
     @if(mode === 'visualisation'){
-    <p>Show Bezier Visualization</p>
+    <p>Show Bezier Visualization:</p>
     <app-input-slider label="t" [min]="0" [max]="1" [step]="0.01" [(value)]="visualizationT"
       (valueChange)="showVisualization()"></app-input-slider>
     <button (click)="showVisualization()">Show Dot Visualisation</button>

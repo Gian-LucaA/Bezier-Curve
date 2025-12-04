@@ -1,15 +1,21 @@
-import { Component, Input } from '@angular/core';
-import { StaticTextInputComponent } from '../input/static-text-input/static-text-input.component';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Point } from '../../models/point.model';
 import { CommonModule } from '@angular/common';
+import { PointEditComponent } from '../input/point-edit/point-edit.component';
 
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [StaticTextInputComponent, CommonModule],
+  imports: [CommonModule, PointEditComponent],
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.css'],
 })
 export class SidebarComponent {
-  @Input() dots: Point[] = [];
+  @Input() points: Point[] = [];
+  @Output() pointsChange = new EventEmitter<Point[]>();
+
+  onPointChange($event: Point, index: number): void {
+    this.points[index] = $event;
+    this.pointsChange.emit(this.points);
+  }
 }

@@ -14,15 +14,3 @@
     padding: 20px;
     overflow-y: auto;
 }
-
-.dot-entry {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    width: 100%;
-}
-
-.pos-input {
-    width: 60px;
-    margin: 0 5px 0 5px;
-}

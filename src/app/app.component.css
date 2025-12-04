@@ -6,13 +6,13 @@
     bottom: 0;
     left: 0;
 
-    --dot-color: rgba(0, 0, 0, 0.05);
-    --dot-size: 2px;
-    --dot-spacing: 20px;
+    --point-color: rgba(0, 0, 0, 0.05);
+    --point-size: 2px;
+    --point-spacing: 20px;
 
-    background-image: radial-gradient(var(--dot-color) var(--dot-size), transparent calc(var(--dot-size) + 1px));
-    background-size: var(--dot-spacing) var(--dot-spacing);
-    background-position: calc(var(--dot-spacing) / 2) calc(var(--dot-spacing) / 2);
+    background-image: radial-gradient(var(--point-color) var(--point-size), transparent calc(var(--point-size) + 1px));
+    background-size: var(--point-spacing) var(--point-spacing);
+    background-position: calc(var(--point-spacing) / 2) calc(var(--point-spacing) / 2);
     pointer-events: none;
 }
 

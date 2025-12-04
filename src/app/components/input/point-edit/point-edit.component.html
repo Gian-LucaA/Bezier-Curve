@@ -1,0 +1,12 @@
+<div class="dot-entry">
+    {{point!.id}}:
+    <p>x:</p>
+    <app-static-text-input class="pos-input" [value]="point!.x"
+        (valueChange)="onValueChangeX($event)"></app-static-text-input>
+    <p>y:</p>
+    <app-static-text-input class="pos-input" [value]="point!.y"
+        (valueChange)="onValueChangeY($event)"></app-static-text-input>
+    @if(valueChanged){
+    <button (click)="onChange()">Change</button>
+    }
+</div>

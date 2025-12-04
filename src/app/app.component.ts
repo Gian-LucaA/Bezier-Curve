@@ -32,15 +32,15 @@ export class AppComponent implements OnInit {
   @ViewChild('bg', { static: true }) bg!: ElementRef<HTMLElement>;
 
   private baseSpacing = 20;
-  private baseDotSize = 2;
+  private basePointSize = 2;
 
   title = 'Bezier Curve Drawer';
-  dots: Point[] = [];
-  dotsOnCurve: Point[] = [];
+  points: Point[] = [];
+  pointsOnCurve: Point[] = [];
 
   lines: Line[] = [];
 
-  visualizationDot?: Point;
+  visualizationPoint?: Point;
   visualizationT: number = 0.5;
 
   visualizationLines: Line[] = [];
@@ -55,10 +55,10 @@ export class AppComponent implements OnInit {
 
   ngOnInit() {
     this.setScale(1);
-    const raw = localStorage.getItem('dots');
-    if (raw) this.dots = JSON.parse(raw);
-    if (this.dots && this.dots.length) {
-      this.dots = this.dots.map((d) => ({
+    const raw = localStorage.getItem('points');
+    if (raw) this.points = JSON.parse(raw);
+    if (this.points && this.points.length) {
+      this.points = this.points.map((d) => ({
         ...d,
         x: this.snapToGrid(d.x),
         y: this.snapToGrid(d.y),
@@ -72,13 +72,13 @@ export class AppComponent implements OnInit {
     this.scale = clamped;
 
     const spacing = Math.max(1, Math.round(this.baseSpacing * this.scale));
-    const dotSize = Math.max(1, Math.round(this.baseDotSize * this.scale));
+    const pointSize = Math.max(1, Math.round(this.basePointSize * this.scale));
     const spacingPx = `${spacing}px`;
-    const dotSizePx = `${dotSize}px`;
+    const pointSizePx = `${pointSize}px`;
 
     const bgEl = this.bg.nativeElement;
-    this.renderer.setStyle(bgEl, '--dot-spacing', spacingPx);
-    this.renderer.setStyle(bgEl, '--dot-size', dotSizePx);
+    this.renderer.setStyle(bgEl, '--point-spacing', spacingPx);
+    this.renderer.setStyle(bgEl, '--point-size', pointSizePx);
 
     this.renderer.setStyle(
       bgEl,
@@ -93,12 +93,12 @@ export class AppComponent implements OnInit {
     this.renderer.setStyle(
       bgEl,
       'background-image',
-      `radial-gradient(var(--dot-color) ${dotSizePx}, transparent calc(${dotSizePx} + 1px))`
+      `radial-gradient(var(--point-color) ${pointSizePx}, transparent calc(${pointSizePx} + 1px))`
     );
   }
 
   save() {
-    localStorage.setItem('dots', JSON.stringify(this.dots));
+    localStorage.setItem('points', JSON.stringify(this.points));
   }
 
   private svgPoint(event: MouseEvent): { x: number; y: number } {
@@ -112,11 +112,25 @@ export class AppComponent implements OnInit {
   }
 
   onOverlayClick(event: MouseEvent) {
-    if (this.mode == 'add') this.addDotToPosition(event);
-    if (this.mode == 'visualisation') this.addDotToLine(event);
+    if (this.mode == 'add') this.addPointToPosition(event);
+    if (this.mode == 'visualisation') this.addPointToLine(event);
   }
 
-  private addDotToPosition(event: MouseEvent): void {
+  onPointsUpdated(newPoints: Point[]): void {
+    this.points = [...newPoints];
+    if (this.lines.length > 0) {
+      this.lines = [];
+      this.showCurve();
+    }
+    if (this.visualizationLines.length > 0) {
+      this.visualizationLines = [];
+      this.visualizationPoints = [];
+      this.visualizationPoint = undefined;
+    }
+    this.save();
+  }
+
+  private addPointToPosition(event: MouseEvent): void {
     const p = this.svgPoint(event);
 
     const logicalX = p.x / this.scale;
@@ -126,14 +140,14 @@ export class AppComponent implements OnInit {
     const snappedY = this.snapToGrid(logicalY);
 
     const d: Point = {
-      id: `P${this.dots.length}`,
+      id: `P${this.points.length}`,
       x: snappedX,
       y: snappedY,
       depth: 0,
       color: 'red',
     };
 
-    this.dots.push(d);
+    this.points.push(d);
 
     if (this.lines.length > 0) {
       this.lines = [];
@@ -142,42 +156,42 @@ export class AppComponent implements OnInit {
     if (this.visualizationLines.length > 0) {
       this.visualizationLines = [];
       this.visualizationPoints = [];
-      this.visualizationDot = undefined;
+      this.visualizationPoint = undefined;
     }
 
     this.save();
   }
 
-  private addDotToLine(event: MouseEvent): void {
+  private addPointToLine(event: MouseEvent): void {
     const p = this.svgPoint(event);
 
     const logicalX = p.x / this.scale;
     const logicalY = p.y / this.scale;
 
     if (this.lines.length === 0) {
-      console.warn('No lines available to add a dot to.');
+      console.warn('No lines available to add a point to.');
       return;
     }
 
     let minDistance = Infinity;
-    let closestDot: Point | null = null;
+    let closestPoint: Point | null = null;
 
-    for (const dot of this.dotsOnCurve) {
+    for (const point of this.pointsOnCurve) {
       const distance = Math.sqrt(
-        (dot.x - logicalX) ** 2 + (dot.y - logicalY) ** 2
+        (point.x - logicalX) ** 2 + (point.y - logicalY) ** 2
       );
       if (distance < minDistance) {
         minDistance = distance;
-        closestDot = dot;
+        closestPoint = point;
       }
     }
 
-    if (closestDot && minDistance < 10) {
-      this.visualizationDot = closestDot;
+    if (closestPoint && minDistance < 10) {
+      this.visualizationPoint = closestPoint;
 
       this.save();
     } else {
-      console.warn('No line close enough to add a dot to.');
+      console.warn('No line close enough to add a point to.');
     }
   }
 
@@ -196,15 +210,15 @@ export class AppComponent implements OnInit {
     ) {
       let currentPoints: Point[] = [];
       if (pointsPerRound.length == 0) {
-        for (let i = 0; i < this.dots.length - 1; i++) {
+        for (let i = 0; i < this.points.length - 1; i++) {
           let point: Point = {
             id: `V${i}`,
             x:
-              (1 - this.visualizationT) * this.dots[i].x +
-              this.visualizationT * this.dots[i + 1].x,
+              (1 - this.visualizationT) * this.points[i].x +
+              this.visualizationT * this.points[i + 1].x,
             y:
-              (1 - this.visualizationT) * this.dots[i].y +
-              this.visualizationT * this.dots[i + 1].y,
+              (1 - this.visualizationT) * this.points[i].y +
+              this.visualizationT * this.points[i + 1].y,
             depth: 0,
             color: this.colorFromDepth(pointsPerRound.length),
           };
@@ -241,7 +255,7 @@ export class AppComponent implements OnInit {
 
     console.log(pointsPerRound);
     this.connectPointsPerRound(pointsPerRound);
-    this.visualizationDot = pointsPerRound[pointsPerRound.length - 1][0];
+    this.visualizationPoint = pointsPerRound[pointsPerRound.length - 1][0];
     this.save();
   }
 
@@ -270,16 +284,16 @@ export class AppComponent implements OnInit {
     return Math.round(value / n) * n;
   }
 
-  clearDots(confirmBefore = false): void {
+  clearPoints(confirmBefore = false): void {
     if (confirmBefore && !window.confirm('Alle Punkte löschen?')) {
       return;
     }
-    this.dots = [];
+    this.points = [];
     this.lines = [];
-    this.dotsOnCurve = [];
+    this.pointsOnCurve = [];
     this.visualizationPoints = [];
     this.visualizationLines = [];
-    this.visualizationDot = undefined;
+    this.visualizationPoint = undefined;
     this.mode = 'add';
     if (typeof this.save === 'function') {
       this.save();
@@ -289,9 +303,9 @@ export class AppComponent implements OnInit {
   showCurve(): void {
     this.lines = [];
 
-    for (let i = 0; i < this.dots.length - 1; i++) {
-      const p1 = this.dots[i];
-      const p2 = this.dots[i + 1];
+    for (let i = 0; i < this.points.length - 1; i++) {
+      const p1 = this.points[i];
+      const p2 = this.points[i + 1];
 
       this.lines.push({
         x1: p1.x,
@@ -303,15 +317,15 @@ export class AppComponent implements OnInit {
       });
     }
 
-    bezierN(this.dots, this.dotsOnCurve, this.lines);
+    bezierN(this.points, this.pointsOnCurve, this.lines);
 
     this.save();
   }
 
-  onClickPoint(dot: Point): void {
+  onClickPoint(point: Point): void {
     if (this.mode !== 'remove') return;
 
-    this.dots = this.dots.filter((d) => d !== dot);
+    this.points = this.points.filter((d) => d !== point);
 
     if (this.lines.length > 0) {
       this.lines = [];
@@ -320,13 +334,13 @@ export class AppComponent implements OnInit {
 
     this.visualizationPoints = [];
     this.visualizationLines = [];
-    this.visualizationDot = undefined;
+    this.visualizationPoint = undefined;
 
     this.save();
   }
 
   private colorFromDepth(i: number): string {
-    const hue = (i * 40) % 360;
+    const hue = (i * 40 * (Math.PI / 3)) % 360;
     return `hsl(${hue}, 80%, 50%)`;
   }
 }
