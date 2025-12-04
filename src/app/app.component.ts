@@ -11,13 +11,22 @@ import { Point } from './models/point.model';
 import { CommonModule } from '@angular/common';
 import { Line } from './models/line.model';
 import { pushIfNotExists } from './helper/arrayHelper';
-import { ModeSwitcherComponent } from "./components/input/mode-switcher/mode-switcher.component";
+import { ModeSwitcherComponent } from './components/input/mode-switcher/mode-switcher.component';
 import { ModeOption, modeOptions } from './models/modeOption.model';
+import { StaticTextInputComponent } from './components/input/static-text-input/static-text-input.component';
+import { InputSliderComponent } from './components/input/input-slider/input-slider.component';
+import { bezierN } from './helper/bezierHelper';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, SidebarComponent, CommonModule, ModeSwitcherComponent],
+  imports: [
+    RouterOutlet,
+    SidebarComponent,
+    CommonModule,
+    ModeSwitcherComponent,
+    InputSliderComponent,
+  ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
 })
@@ -27,13 +36,17 @@ export class AppComponent implements OnInit {
   private baseSpacing = 20;
   private baseDotSize = 2;
 
-  title = 'cuv_bezier_praktikum';
+  title = 'Bezier Curve Drawer';
   dots: Point[] = [];
   dotsOnCurve: Point[] = [];
 
   lines: Line[] = [];
-  
+
   visualizationDot?: Point;
+  visualizationT: number = 0.5;
+
+  visualizationLines: Line[] = [];
+  visualizationPoints: Point[] = [];
 
   modes: ModeOption[] = modeOptions;
   mode: string = modeOptions[0].id;
@@ -105,7 +118,7 @@ export class AppComponent implements OnInit {
     if (this.mode == 'visualisation') this.addDotToLine(event);
   }
 
-  private addDotToPosition(event: MouseEvent): void {   
+  private addDotToPosition(event: MouseEvent): void {
     const p = this.svgPoint(event);
 
     const logicalX = p.x / this.scale;
@@ -131,7 +144,7 @@ export class AppComponent implements OnInit {
 
     const logicalX = p.x / this.scale;
     const logicalY = p.y / this.scale;
-    
+
     if (this.lines.length === 0) {
       console.warn('No lines available to add a dot to.');
       return;
@@ -152,16 +165,89 @@ export class AppComponent implements OnInit {
 
     if (closestDot && minDistance < 10) {
       this.visualizationDot = closestDot;
+
       this.save();
     } else {
       console.warn('No line close enough to add a dot to.');
     }
   }
 
-  showVisualisation(): void {
-    this.visualizationDot = undefined;
-    this.dotsOnCurve = [];
-    this.showCurve();
+  showVisualization(): void {
+    this.visualizationLines = [];
+    this.visualizationPoints = [];
+
+    let pointsPerRound: Point[][] = [];
+
+    while (
+      pointsPerRound.length == 0 ||
+      pointsPerRound[pointsPerRound.length - 1].length !== 1
+    ) {
+      let currentPoints: Point[] = [];
+      if (pointsPerRound.length == 0) {
+        for (let i = 0; i < this.dots.length - 1; i++) {
+          let point: Point = {
+            id: `V${i}`,
+            x:
+              (1 - this.visualizationT) * this.dots[i].x +
+              this.visualizationT * this.dots[i + 1].x,
+            y:
+              (1 - this.visualizationT) * this.dots[i].y +
+              this.visualizationT * this.dots[i + 1].y,
+            depth: 0,
+            color: 'green',
+          };
+          currentPoints.push(point);
+          this.visualizationPoints.push(point);
+        }
+      } else {
+        for (
+          let i = 0;
+          i < pointsPerRound[pointsPerRound.length - 1].length - 1;
+          i++
+        ) {
+          let point: Point = {
+            id: `V${i}`,
+            x:
+              (1 - this.visualizationT) *
+                pointsPerRound[pointsPerRound.length - 1][i].x +
+              this.visualizationT *
+                pointsPerRound[pointsPerRound.length - 1][i + 1].x,
+            y:
+              (1 - this.visualizationT) *
+                pointsPerRound[pointsPerRound.length - 1][i].y +
+              this.visualizationT *
+                pointsPerRound[pointsPerRound.length - 1][i + 1].y,
+            depth: 0,
+            color: 'green',
+          };
+          currentPoints.push(point);
+          this.visualizationPoints.push(point);
+        }
+      }
+      pointsPerRound.push(currentPoints);
+    }
+
+    console.log(pointsPerRound);
+    this.connectPointsPerRound(pointsPerRound);
+    this.save();
+  }
+
+  private connectPointsPerRound(pointsPerRound: Point[][]): void {
+    for (let round of pointsPerRound) {
+      for (let i = 0; i < round.length - 1; i++) {
+        const p1 = round[i];
+        const p2 = round[i + 1];
+
+        this.visualizationLines.push({
+          x1: p1.x,
+          y1: p1.y,
+          x2: p2.x,
+          y2: p2.y,
+          length: Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2),
+          color: 'green',
+        });
+      }
+    }
   }
 
   private snapToGrid(value: number): number {
@@ -175,6 +261,11 @@ export class AppComponent implements OnInit {
     }
     this.dots = [];
     this.lines = [];
+    this.dotsOnCurve = [];
+    this.visualizationPoints = [];
+    this.visualizationLines = [];
+    this.visualizationDot = undefined;
+    this.mode = 'add';
     if (typeof this.save === 'function') {
       this.save();
     }
@@ -212,70 +303,16 @@ export class AppComponent implements OnInit {
       });
     }
 
-    this.bezierN(this.dots);
+    bezierN(this.dots, this.dotsOnCurve, this.lines);
 
     this.save();
   }
 
-  onClickPoint() {
-    if(this.mode === 'remove' && this.dots.length > 0) {
-      this.dots.pop();
-      this.lines = [];
-      this.save();
-    }
-  }
+  onClickPoint(dot: Point): void {
+    if (this.mode !== 'remove') return;
 
-  private subdivide(points: Point[]): { left: Point[]; right: Point[] } {
-    const layers: Point[][] = [];
-    layers.push(points);
-
-    while (layers[layers.length - 1].length > 1) {
-      const prev = layers[layers.length - 1];
-      const next: Point[] = [];
-
-      for (let i = 0; i < prev.length - 1; i++) {
-        next.push({
-          id: '',
-          x: (prev[i].x + prev[i + 1].x) / 2,
-          y: (prev[i].y + prev[i + 1].y) / 2,
-          depth: 0,
-          color: 'blue',
-        });
-      }
-
-      layers.push(next);
-    }
-
-    const left = layers.map((layer) => layer[0]);
-
-    const right = layers.map((layer) => layer[layer.length - 1]);
-
-    return { left, right };
-  }
-
-  private bezierN(points: Point[]): void {
-    const p0 = points[0];
-    const pN = points[points.length - 1];
-
-    const newLine: Line = {
-      x1: p0.x,
-      y1: p0.y,
-      x2: pN.x,
-      y2: pN.y,
-      length: Math.sqrt((pN.x - p0.x) ** 2 + (pN.y - p0.y) ** 2),
-      color: 'blue',
-    };
-
-    pushIfNotExists(this.dotsOnCurve, p0);
-    pushIfNotExists(this.dotsOnCurve, pN);
-
-    if (newLine.length < 5) {
-      this.lines.push(newLine);
-    } else {
-      const { left, right } = this.subdivide(points);
-
-      this.bezierN(left);
-      this.bezierN(right);
-    }
+    this.dots = this.dots.filter((d) => d !== dot);
+    this.lines = [];
+    this.save();
   }
 }

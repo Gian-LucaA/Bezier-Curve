@@ -1,0 +1,5 @@
+<div class="slider-row">
+    <input type="range" [min]="min" [max]="max" [step]="step" [value]="value"
+        (input)="onValueChange($any($event.target).value)" class="slider" />
+    <span>{{ value }}</span>
+</div>
