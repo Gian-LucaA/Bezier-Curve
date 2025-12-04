@@ -10,10 +10,8 @@ import { SidebarComponent } from './components/sidebar/sidebar.component';
 import { Point } from './models/point.model';
 import { CommonModule } from '@angular/common';
 import { Line } from './models/line.model';
-import { pushIfNotExists } from './helper/arrayHelper';
 import { ModeSwitcherComponent } from './components/input/mode-switcher/mode-switcher.component';
 import { ModeOption, modeOptions } from './models/modeOption.model';
-import { StaticTextInputComponent } from './components/input/static-text-input/static-text-input.component';
 import { InputSliderComponent } from './components/input/input-slider/input-slider.component';
 import { bezierN } from './helper/bezierHelper';
 
@@ -136,6 +134,17 @@ export class AppComponent implements OnInit {
     };
 
     this.dots.push(d);
+
+    if (this.lines.length > 0) {
+      this.lines = [];
+      this.showCurve();
+    }
+    if (this.visualizationLines.length > 0) {
+      this.visualizationLines = [];
+      this.visualizationPoints = [];
+      this.visualizationDot = undefined;
+    }
+
     this.save();
   }
 
@@ -173,6 +182,9 @@ export class AppComponent implements OnInit {
   }
 
   showVisualization(): void {
+    if (this.lines.length === 0) {
+      this.showCurve();
+    }
     this.visualizationLines = [];
     this.visualizationPoints = [];
 
@@ -194,7 +206,7 @@ export class AppComponent implements OnInit {
               (1 - this.visualizationT) * this.dots[i].y +
               this.visualizationT * this.dots[i + 1].y,
             depth: 0,
-            color: 'green',
+            color: this.colorFromDepth(pointsPerRound.length),
           };
           currentPoints.push(point);
           this.visualizationPoints.push(point);
@@ -218,7 +230,7 @@ export class AppComponent implements OnInit {
               this.visualizationT *
                 pointsPerRound[pointsPerRound.length - 1][i + 1].y,
             depth: 0,
-            color: 'green',
+            color: this.colorFromDepth(pointsPerRound.length),
           };
           currentPoints.push(point);
           this.visualizationPoints.push(point);
@@ -229,11 +241,14 @@ export class AppComponent implements OnInit {
 
     console.log(pointsPerRound);
     this.connectPointsPerRound(pointsPerRound);
+    this.visualizationDot = pointsPerRound[pointsPerRound.length - 1][0];
     this.save();
   }
 
   private connectPointsPerRound(pointsPerRound: Point[][]): void {
+    let colorIndex = 0;
     for (let round of pointsPerRound) {
+      colorIndex++;
       for (let i = 0; i < round.length - 1; i++) {
         const p1 = round[i];
         const p2 = round[i + 1];
@@ -244,7 +259,7 @@ export class AppComponent implements OnInit {
           x2: p2.x,
           y2: p2.y,
           length: Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2),
-          color: 'green',
+          color: this.colorFromDepth(colorIndex),
         });
       }
     }
@@ -266,21 +281,6 @@ export class AppComponent implements OnInit {
     this.visualizationLines = [];
     this.visualizationDot = undefined;
     this.mode = 'add';
-    if (typeof this.save === 'function') {
-      this.save();
-    }
-  }
-
-  removeLastDot(confirmBefore = false): void {
-    if (this.dots.length === 0) {
-      return;
-    }
-    if (confirmBefore && !window.confirm('Letzten Punkt entfernen?')) {
-      return;
-    }
-    this.dots.pop();
-    this.lines = [];
-    this.showCurve();
     if (typeof this.save === 'function') {
       this.save();
     }
@@ -312,7 +312,21 @@ export class AppComponent implements OnInit {
     if (this.mode !== 'remove') return;
 
     this.dots = this.dots.filter((d) => d !== dot);
-    this.lines = [];
+
+    if (this.lines.length > 0) {
+      this.lines = [];
+      this.showCurve();
+    }
+
+    this.visualizationPoints = [];
+    this.visualizationLines = [];
+    this.visualizationDot = undefined;
+
     this.save();
+  }
+
+  private colorFromDepth(i: number): string {
+    const hue = (i * 40) % 360;
+    return `hsl(${hue}, 80%, 50%)`;
   }
 }
