@@ -4,6 +4,7 @@ import {
   ElementRef,
   Renderer2,
   OnInit,
+  HostListener,
 } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
@@ -253,7 +254,6 @@ export class AppComponent implements OnInit {
       pointsPerRound.push(currentPoints);
     }
 
-    console.log(pointsPerRound);
     this.connectPointsPerRound(pointsPerRound);
     this.visualizationPoint = pointsPerRound[pointsPerRound.length - 1][0];
     this.save();
@@ -323,9 +323,44 @@ export class AppComponent implements OnInit {
   }
 
   onClickPoint(point: Point): void {
-    if (this.mode !== 'remove') return;
+    console.log(this.mode, point);
+    if (this.mode === 'remove') this.onRemovePoint(point);
+    if (this.mode === 'move') this.onMovePoint(point);
+  }
 
-    this.points = this.points.filter((d) => d !== point);
+  onMovePoint(point: Point): void {
+      this.visualizationLines = [];
+      this.visualizationPoints = [];
+      this.visualizationPoint = undefined;
+
+    const onMouseMove = (event: MouseEvent) => {
+      const p = { x: event.clientX, y: event.clientY };
+
+      const logicalX = this.snapToGrid(p.x / this.scale);
+      const logicalY = this.snapToGrid(p.y / this.scale);
+
+      point.x = logicalX;
+      point.y = logicalY;
+
+      if (this.lines.length > 0) {
+        this.lines = [];
+        this.showCurve();
+      }
+    };
+
+    const onMouseUp = () => {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+      this.save();
+      console.log('Stopped moving point');
+    };
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  }
+
+  private onRemovePoint(point: Point): void {
+        this.points = this.points.filter((d) => d !== point);
 
     if (this.lines.length > 0) {
       this.lines = [];
