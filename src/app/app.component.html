@@ -1,10 +1,10 @@
 <div #bg class="background">
   <svg class="overlay" (click)="onOverlayClick($event)" tabindex="0">
     <line *ngFor="let l of lines" [attr.x1]="l.x1 * scale" [attr.y1]="l.y1 * scale" [attr.x2]="l.x2 * scale"
-      [attr.y2]="l.y2 * scale" [attr.stroke]="l.color" stroke-width="2" stroke-dasharray="8" />
+      [attr.y2]="l.y2 * scale" [attr.stroke]="l.color" stroke-width="2" />
 
     <line *ngFor="let l of visualizationLines" [attr.x1]="l.x1 * scale" [attr.y1]="l.y1 * scale"
-      [attr.x2]="l.x2 * scale" [attr.y2]="l.y2 * scale" [attr.stroke]="l.color" stroke-width="2" />
+      [attr.x2]="l.x2 * scale" [attr.y2]="l.y2 * scale" [attr.stroke]="l.color" stroke-width="2" stroke-dasharray="8" />
 
     <g *ngFor="let p of points" (mousedown)="onClickPoint(p)" [style.cursor]="mode === 'move' || mode === 'remove' ? 'pointer' : 'default'">
       <circle [attr.cx]="p.x * scale" [attr.cy]="p.y * scale" [attr.fill]="p.color" r="8"></circle>
