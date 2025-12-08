@@ -340,7 +340,7 @@ export class AppComponent implements OnInit {
   }
 
   private colorFromDepth(i: number): string {
-    const hue = (i * 40 * (Math.PI / 3)) % 360;
+    const hue = (i * 20 * (Math.PI / 3)) % 360;
     return `hsl(${hue}, 80%, 50%)`;
   }
 }
