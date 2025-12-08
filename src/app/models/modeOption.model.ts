@@ -7,5 +7,6 @@ export interface ModeOption {
 export const modeOptions: ModeOption[] = [
     { id: 'add', label: 'Add' },
     { id: 'remove', label: 'Remove' },
-    { id: 'visualisation', label: 'Visualisation' }
+    { id: 'move', label: 'Move' },
+    { id: 'visualisation', label: 'Visualisation' },
   ];
