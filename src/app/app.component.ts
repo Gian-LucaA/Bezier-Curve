@@ -4,7 +4,6 @@ import {
   ElementRef,
   Renderer2,
   OnInit,
-  HostListener,
 } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SidebarComponent } from './components/sidebar/sidebar.component';
@@ -323,7 +322,6 @@ export class AppComponent implements OnInit {
   }
 
   onClickPoint(point: Point): void {
-    console.log(this.mode, point);
     if (this.mode === 'remove') this.onRemovePoint(point);
     if (this.mode === 'move') this.onMovePoint(point);
   }
