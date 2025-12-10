@@ -1,36 +1,43 @@
 <div #bg class="background">
     <svg class="overlay" (click)="onOverlayClick($event)" tabindex="0">
-        <line *ngFor="let l of this.curve.getLines()" [attr.x1]="l.x1 * scale" [attr.y1]="l.y1 * scale"
+        @for (curve of curveService.getCurves(); track curve.getId()) {
+        <line *ngFor="let l of curve.getLines()" [attr.x1]="l.x1 * scale" [attr.y1]="l.y1 * scale"
             [attr.x2]="l.x2 * scale" [attr.y2]="l.y2 * scale" [attr.stroke]="l.color" stroke-width="2"
             stroke-dasharray="8" />
 
-        <line *ngFor="let l of this.curve.getVisualizationLines()" [attr.x1]="l.x1 * scale" [attr.y1]="l.y1 * scale"
+        <line *ngFor="let l of curve.getVisualizationLines()" [attr.x1]="l.x1 * scale" [attr.y1]="l.y1 * scale"
             [attr.x2]="l.x2 * scale" [attr.y2]="l.y2 * scale" [attr.stroke]="l.color" stroke-width="2"
             stroke-dasharray="2" />
 
-        <g *ngFor="let p of this.curve.getPoints()" (mousedown)="onClickPoint(p)"
+        <g *ngFor="let p of curve.getPoints()" (mousedown)="onClickPoint(p)"
             [style.cursor]="mode === 'move' || mode === 'remove' ? 'pointer' : 'default'">
             <circle [attr.cx]="p.x * scale" [attr.cy]="p.y * scale" [attr.fill]="p.color" r="8"></circle>
             <text [attr.x]="p.x  * scale" [attr.y]="p.y * scale" dy=".35em" fill="black" font-size="10"
                 text-anchor="middle" style="user-select: none; pointer-events: none;">{{p.id}}</text>
         </g>
 
-        <g *ngIf="this.curve.getVisualizationPoint()">
-            <circle [attr.cx]="this.curve.getVisualizationPoint()!.x * scale"
-                [attr.cy]="this.curve.getVisualizationPoint()!.y * scale" stroke="red" stroke-width="3" fill="none"
-                r="12"></circle>
+        <g *ngIf="curve.getVisualizationPoint()">
+            <circle [attr.cx]="curve.getVisualizationPoint()!.x * scale"
+                [attr.cy]="curve.getVisualizationPoint()!.y * scale" stroke="red" stroke-width="3" fill="none" r="12">
+            </circle>
         </g>
+        }
     </svg>
 </div>
 
-<app-sidebar [points]="curve.getPoints()" (pointsChange)="onPointsUpdated($event)">
+<app-sidebar [curves]="curveService.getCurves()" (pointsChange)="onPointsUpdated($event)">
+</app-sidebar>
+
+<app-viewer-settings>
     <div>
         <app-mode-switcher [modes]="modes" [selected]="mode" (modeChange)="mode = $event"></app-mode-switcher>
     </div>
     <br>
     <div>
         Options:
-        <button (click)="clearPoints()" [disabled]="this.curve.getPoints().length===0">Clear</button>
+        <button (click)="clearPoints()"
+            [disabled]="curveService.getCurves()[curveService.getCurrentCurveId()]?.getPoints()!.length === 0">Clear
+            Curve</button>
     </div>
     <br>
     <div>
@@ -46,11 +53,11 @@
     <div>
         @if(mode === 'visualisation'){
         <p>Show Bezier Visualization:</p>
-        <app-input-slider label="t" [min]="0" [max]="1" [step]="0.01" [value]="this.curve.getVisualizationT()"
-            (valueChange)="this.curve.setVisualizationT($event)"></app-input-slider>
+        <app-input-slider label="t" [min]="0" [max]="1" [step]="0.01"
+            [value]="curveService.getCurves()[curveService.getCurrentCurveId()].getVisualizationT()"
+            (valueChange)="curveService.getCurves()[curveService.getCurrentCurveId()].setVisualizationT($event)"></app-input-slider>
         <button (click)="showVisualization()">Show Dot Visualisation</button>
         <br>
         }
     </div>
-
-</app-sidebar>
+</app-viewer-settings>

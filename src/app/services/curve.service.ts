@@ -1,261 +1,42 @@
 import { Injectable } from '@angular/core';
-import { Line } from '../models/line.model';
-import { Point } from '../models/point.model';
+import { Curve } from '../models/curve.models';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CurveService {
-  private id: number = 0;
-
-  private points: Point[] = [];
-  private lines: Line[] = [];
-
-  private visualizationPoint: Point | null = null;
-  private visualizationLines: Line[] = [];
-  private visualizationPoints: Point[][] = [];
-  private visualizationT: number = 0.5;
+  private currentCurveId: number = 0;
+  private curves: Curve[] = [];
 
   constructor() {}
 
-  public generateCurve(maxLineLength: number): void {
-    this.lines = [];
-
-    for (let i = 0; i < this.points.length - 1; i++) {
-      const p1 = this.points[i];
-      const p2 = this.points[i + 1];
-
-      this.lines.push({
-        x1: p1.x,
-        y1: p1.y,
-        x2: p2.x,
-        y2: p2.y,
-        length: Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2),
-        color: 'black',
-      });
-    }
-
-    this.recursiveDeCasteljau(this.points, maxLineLength);
+  public addCurve(): Curve {
+    const curve = new Curve(this.curves.length);
+    this.curves.push(curve);
+    return curve;
   }
 
-  public generateVisualization(): void {
-    this.visualizationPoints = [];
-    this.visualizationLines = [];
-    this.generateVisualizationPoints();
-
-    // generate lines
-    for (let i = 0; i < this.visualizationPoints.length - 1; i++) {
-      const currentLevel = this.visualizationPoints[i];
-      const nextLevel = this.visualizationPoints[i + 1];
-
-      for (let j = 0; j < currentLevel.length - 1; j++) {
-        const p1 = currentLevel[j];
-        const p2 = currentLevel[j + 1];
-
-        this.visualizationLines.push({
-          x1: p1.x,
-          y1: p1.y,
-          x2: p2.x,
-          y2: p2.y,
-          length: Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2),
-          color: this.colorFromDepth(i),
-        });
-      }
-    }
-
-    // final point
-    const lastLevel =
-      this.visualizationPoints[this.visualizationPoints.length - 1];
-    if (lastLevel.length === 1) {
-      this.visualizationPoint = lastLevel[0];
-    } else {
-      this.visualizationPoint = null;
-    }
+  public getCurveById(id: number): Curve | undefined {
+    return this.curves.find((curve) => curve.getId() === id);
   }
 
-  public updateCurve() {
-    if (this.lines.length > 0) {
-      this.generateCurve(5);
-    }
-    if (this.visualizationPoints.length > 0) {
-      this.generateVisualization();
-    }
-  }
-
-  private generateVisualizationPoints(): void {
-    let depthPoints: Point[][] = [];
-    do {
-      let currentLevelPoints: Point[] = [];
-      for (
-        let i = 0;
-        i <
-        (depthPoints.length === 0
-          ? this.points.length
-          : depthPoints[depthPoints.length - 1].length) -
-          1;
-        i++
-      ) {
-        const p1 =
-          depthPoints.length === 0
-            ? this.points[i]
-            : depthPoints[depthPoints.length - 1][i];
-        const p2 =
-          depthPoints.length === 0
-            ? this.points[i + 1]
-            : depthPoints[depthPoints.length - 1][i + 1];
-
-        const newPoint: Point = {
-          x: (1 - this.visualizationT) * p1.x + this.visualizationT * p2.x,
-          y: (1 - this.visualizationT) * p1.y + this.visualizationT * p2.y,
-          id: 'v-' + depthPoints.length + '-' + i,
-          color: 'green',
-        };
-        currentLevelPoints.push(newPoint);
-      }
-      depthPoints.push(currentLevelPoints);
-    } while (depthPoints[depthPoints.length - 1].length > 1);
-    this.visualizationPoints = depthPoints;
-  }
-
-  private recursiveDeCasteljau(points: Point[], maxLineLength: number): void {
-    const len = Math.sqrt(
-      (points[points.length - 1].x - points[0].x) ** 2 +
-        (points[points.length - 1].y - points[0].y) ** 2
-    );
-
-    if (len <= maxLineLength || points.length <= 2) {
-      this.lines.push({
-        x1: points[0].x,
-        y1: points[0].y,
-        x2: points[points.length - 1].x,
-        y2: points[points.length - 1].y,
-        length: len,
-        color: 'blue',
-      });
+  public removeCurveById(id: number): void {
+    if (this.curves.length <= 1) {
+      alert('At least one curve must exist.');
       return;
     }
-    let depthPoints: Point[][] = [];
-    depthPoints.push(points);
-    do {
-      let currentLevelPoints: Point[] = [];
-      for (let i = 0; i < depthPoints[depthPoints.length - 1].length - 1; i++) {
-        const p1 = depthPoints[depthPoints.length - 1][i];
-        const p2 = depthPoints[depthPoints.length - 1][i + 1];
-
-        const newPoint: Point = {
-          x: p1.x + (p2.x - p1.x) * 0.5,
-          y: p1.y + (p2.y - p1.y) * 0.5,
-          id: 'v-' + depthPoints.length + '-' + i,
-          color: 'green',
-        };
-        currentLevelPoints.push(newPoint);
-      }
-      depthPoints.push(currentLevelPoints);
-    } while (depthPoints[depthPoints.length - 1].length > 1);
-
-    // recursive calls
-    const { left, right } = this.subdividePoints(depthPoints);
-    this.recursiveDeCasteljau(left, maxLineLength);
-    this.recursiveDeCasteljau(right, maxLineLength);
+    this.curves = this.curves.filter((curve) => curve.getId() !== id);
   }
 
-  private subdividePoints(points: Point[][]): {
-    left: Point[];
-    right: Point[];
-  } {
-    let left: Point[] = points.map((layer) => layer[0]);
-    let right: Point[] = points.map((layer) => layer[layer.length - 1]);
-
-    return { left: left, right: right };
+  public getCurves(): Curve[] {
+    return this.curves;
   }
 
-  private colorFromDepth(i: number): string {
-    const hue = (i * 30 * (Math.PI / 3)) % 360;
-    return `hsl(${hue}, 80%, 50%)`;
+  public setCurrentCurveId(id: number): void {
+    this.currentCurveId = id;
   }
 
-  public load(): void {
-    const raw = localStorage.getItem('curve_points_' + this.id);
-    if (raw) {
-      try {
-        const parsed: any[] = JSON.parse(raw);
-
-        if (Array.isArray(parsed)) {
-          this.points = parsed.map((d) => ({
-            ...d,
-            x: d.x,
-            y: d.y,
-          }));
-        }
-      } catch (err) {
-        console.error('Loading Points not possible:', err);
-      }
-    }
-  }
-
-  public save(): void {
-    localStorage.setItem(
-      'curve_points_' + this.id,
-      JSON.stringify(this.points)
-    );
-  }
-
-  public setId(id: number) {
-    this.id = id;
-  }
-
-  public getId(): number | undefined {
-    return this.id;
-  }
-
-  public addPoint(point: Point): void {
-    this.points.push(point);
-  }
-
-  public removePoint(point: Point): void {
-    this.points = this.points.filter((p) => p !== point);
-  }
-
-  public getPoints(): Point[] {
-    return this.points;
-  }
-
-  public setPoints(points: Point[]): void {
-    this.points = points;
-  }
-
-  public setVisualizationT(t: number): void {
-    this.visualizationT = t;
-    this.generateVisualization();
-  }
-
-  public getVisualizationT(): number {
-    return this.visualizationT;
-  }
-
-  public getLines(): Line[] {
-    return this.lines;
-  }
-
-  public getVisualizationLines(): Line[] {
-    return this.visualizationLines;
-  }
-
-  public getVisualizationPoint(): Point | null {
-    return this.visualizationPoint;
-  }
-
-  public clear(): void {
-    this.points = [];
-    this.lines = [];
-    this.visualizationPoints = [];
-    this.visualizationLines = [];
-    this.visualizationT = 0.5;
-  }
-
-  public clearCurve() {
-    this.lines = [];
-    this.visualizationPoints = [];
-    this.visualizationLines = [];
+  public getCurrentCurveId(): number {
+    return this.currentCurveId;
   }
 }

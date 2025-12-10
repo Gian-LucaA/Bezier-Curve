@@ -12,6 +12,7 @@ import { InputSliderComponent } from '../../components/input/input-slider/input-
 import { Point } from '../../models/point.model';
 import { ModeOption, modeOptions } from '../../models/modeOption.model';
 import { CurveService } from '../../services/curve.service';
+import { ViewerSettingsComponent } from '../../components/viewer-settings/viewer-settings.component';
 
 @Component({
   selector: 'app-home',
@@ -20,6 +21,7 @@ import { CurveService } from '../../services/curve.service';
     CommonModule,
     ModeSwitcherComponent,
     InputSliderComponent,
+    ViewerSettingsComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
@@ -37,17 +39,25 @@ export class HomeComponent implements OnInit {
 
   scale = 1;
 
-  constructor(private renderer: Renderer2, protected curve: CurveService) {}
+  constructor(
+    private renderer: Renderer2,
+    protected curveService: CurveService
+  ) {}
 
   ngOnInit() {
-    this.curve.setId(1);
+    this.curveService.addCurve();
+    this.curveService.setCurrentCurveId(0);
     this.setScale(1);
-    this.curve.load();
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.load();
     this.save();
   }
 
   save() {
-    this.curve.save();
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.save();
   }
 
   onOverlayClick(event: MouseEvent) {
@@ -55,17 +65,25 @@ export class HomeComponent implements OnInit {
   }
 
   onPointsUpdated(newPoints: Point[]): void {
-    this.curve.setPoints([...newPoints]);
-    this.curve.updateCurve();
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.setPoints([...newPoints]);
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.updateCurve();
     this.save();
   }
 
   showVisualization(): void {
-    this.curve.generateVisualization();
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.generateVisualization();
   }
 
   showCurve(): void {
-    this.curve.generateCurve(5);
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.generateCurve(5);
     this.save();
   }
 
@@ -73,7 +91,9 @@ export class HomeComponent implements OnInit {
     if (confirmBefore && !window.confirm('Alle Punkte löschen?')) {
       return;
     }
-    this.curve.clear();
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.clear();
     if (typeof this.save === 'function') {
       this.save();
     }
@@ -93,7 +113,9 @@ export class HomeComponent implements OnInit {
 
       point.x = logicalX;
       point.y = logicalY;
-      this.curve.updateCurve();
+      this.curveService
+        .getCurveById(this.curveService.getCurrentCurveId())
+        ?.updateCurve();
     };
 
     const onMouseUp = () => {
@@ -138,8 +160,12 @@ export class HomeComponent implements OnInit {
   }
 
   private onRemovePoint(point: Point): void {
-    this.curve.removePoint(point);
-    this.curve.updateCurve();
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.removePoint(point);
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.updateCurve();
     this.save();
   }
 
@@ -158,13 +184,19 @@ export class HomeComponent implements OnInit {
     const snappedY = this.snapToGrid(logicalY);
 
     const d: Point = {
-      id: `P${this.curve.getPoints().length}`,
+      id: `P${
+        this.curveService
+          .getCurveById(this.curveService.getCurrentCurveId())
+          ?.getPoints().length
+      }`,
       x: snappedX,
       y: snappedY,
       color: 'red',
     };
 
-    this.curve.addPoint(d);
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.addPoint(d);
 
     this.save();
   }

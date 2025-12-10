@@ -1,11 +1,24 @@
 <div class="sidebar-card">
   <div class="sidebar-header">
-    <h2>Punkte der Kurve</h2>
+    <h2>Punkte der Kurve {{ curveService.getCurrentCurveId()}}</h2>
+  </div>
+  <div class="tab-list">
+    <ng-container *ngFor="let tab of curves; let ti = index">
+      <button class="tab-button" (click)="curveService.setCurrentCurveId(tab.getId()!)">
+        Kurve {{ tab.getId() }}
+      </button>
+    </ng-container>
+    <button class="tab-button add-tab" (click)="curveService.addCurve()">+</button>
+  </div>
+  <div class="curve-actions">
+    <button class="tab-button delete-current" (click)="curveService.removeCurveById(curveService.getCurrentCurveId())">
+      Kurve entfernen
+    </button>
   </div>
 
   <div>
     Punkte
-    <ng-container *ngFor="let p of points; let i = index">
+    <ng-container *ngFor="let p of curves[curveService.getCurrentCurveId()].getPoints(); let i = index">
       <app-point-edit [point]="p" (pointChange)="onPointChange($event, i)"></app-point-edit>
     </ng-container>
   </div>
