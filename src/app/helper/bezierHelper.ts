@@ -15,7 +15,6 @@ export function subdivide(points: Point[]): { left: Point[]; right: Point[] } {
         id: '',
         x: (prev[i].x + prev[i + 1].x) / 2,
         y: (prev[i].y + prev[i + 1].y) / 2,
-        depth: 0,
         color: 'blue',
       });
     }
