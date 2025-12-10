@@ -30,7 +30,7 @@
 
 <app-viewer-settings>
     <div>
-        <app-mode-switcher [modes]="modes" [selected]="mode" (modeChange)="mode = $event"></app-mode-switcher>
+        <app-mode-switcher [modes]="modes" [selected]="mode" (modeChange)="onModeChange($event)"></app-mode-switcher>
     </div>
     <br>
     <div>

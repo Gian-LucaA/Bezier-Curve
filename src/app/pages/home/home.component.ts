@@ -99,6 +99,15 @@ export class HomeComponent implements OnInit {
     }
   }
 
+  onModeChange($event: string) {
+    this.mode = $event;
+    if (this.mode != 'visualisation') {
+      this.curveService
+        .getCurveById(this.curveService.getCurrentCurveId())
+        ?.clearVisualization();
+    }
+  }
+
   onClickPoint(point: Point): void {
     if (this.mode === 'remove') this.onRemovePoint(point);
     if (this.mode === 'move') this.onMovePoint(point);
@@ -198,6 +207,9 @@ export class HomeComponent implements OnInit {
       .getCurveById(this.curveService.getCurrentCurveId())
       ?.addPoint(d);
 
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.updateCurve();
     this.save();
   }
 

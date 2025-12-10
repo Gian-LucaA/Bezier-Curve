@@ -37,6 +37,13 @@ export class Curve {
   }
 
   public generateVisualization(): void {
+    if (this.points.length < 2) {
+      this.clearVisualization();
+      return;
+    }
+    if (this.lines.length <= 0) {
+      this.generateCurve(5);
+    }
     this.visualizationPoints = [];
     this.visualizationLines = [];
     this.generateVisualizationPoints();
@@ -256,5 +263,11 @@ export class Curve {
     this.lines = [];
     this.visualizationPoints = [];
     this.visualizationLines = [];
+  }
+
+  public clearVisualization() {
+    this.visualizationPoints = [];
+    this.visualizationLines = [];
+    this.visualizationPoint = null;
   }
 }
