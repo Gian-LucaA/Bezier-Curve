@@ -26,6 +26,14 @@ export class CurveService {
       return;
     }
     this.curves = this.curves.filter((curve) => curve.getId() !== id);
+
+    this.curves.forEach((curve, index) => {
+      curve.setId(index);
+    });
+
+    if (this.currentCurveId >= this.curves.length) {
+      this.currentCurveId = this.curves.length - 1;
+    }
   }
 
   public getCurves(): Curve[] {

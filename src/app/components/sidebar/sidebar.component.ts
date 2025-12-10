@@ -13,15 +13,18 @@ import { CurveService } from '../../services/curve.service';
   styleUrls: ['./sidebar.component.css'],
 })
 export class SidebarComponent {
-  @Input() curves: Curve[] = [];
   @Output() pointsChange = new EventEmitter<Point[]>();
 
   constructor(protected curveService: CurveService) {}
 
   onPointChange($event: Point, index: number): void {
-    this.curves[this.curveService.getCurrentCurveId()].setPoint(index, $event);
+    this.curveService
+      .getCurves()
+      [this.curveService.getCurrentCurveId()].setPoint(index, $event);
     this.pointsChange.emit(
-      this.curves[this.curveService.getCurrentCurveId()].getPoints()
+      this.curveService
+        .getCurves()
+        [this.curveService.getCurrentCurveId()].getPoints()
     );
   }
 }

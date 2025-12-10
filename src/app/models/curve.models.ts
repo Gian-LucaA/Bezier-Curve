@@ -208,6 +208,10 @@ export class Curve {
     return this.id;
   }
 
+  public setId(index: number) {
+    this.id = index;
+  }
+
   public addPoint(point: Point): void {
     this.points.push(point);
   }

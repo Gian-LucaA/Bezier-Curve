@@ -24,41 +24,53 @@
 
 .tab-list {
     display: flex;
+    flex-direction: row;
+    align-items: center;
     gap: 6px;
     margin-bottom: 12px;
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: hidden;
     white-space: nowrap;
-    padding-bottom: 4px;
+    padding: 4px 2px;
+    height: 42px;
     -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* Firefox */
+}
+
+.tab-list::-webkit-scrollbar {
+    display: none;
 }
 
 .tab-button {
     background: var(--background-color-secondary);
     color: var(--text-color);
-    border: 1px solid var(--border-color);
+    border: 1px solid transparent;
     padding: 6px 12px;
+    height: 32px;
+    line-height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border-radius: 10px;
     cursor: pointer;
     font-size: 14px;
-    box-shadow: 0 1px 3px var(--shadow-color);
     transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+    flex: 0 0 auto;
+    min-width: 70px;
 }
 
 .tab-button.active {
     background: var(--primary-color);
     color: white;
     border-color: var(--primary-color);
-    box-shadow: 0 3px 8px var(--shadow-color);
     transform: translateY(-2px);
 }
 
 .tab-button:hover {
     background: var(--primary-color);
     color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 3px 8px var(--shadow-color);
+    transform: none;
 }
 
 .add-tab {

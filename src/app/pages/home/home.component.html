@@ -25,7 +25,7 @@
     </svg>
 </div>
 
-<app-sidebar [curves]="curveService.getCurves()" (pointsChange)="onPointsUpdated($event)">
+<app-sidebar (pointsChange)="onPointsUpdated($event)">
 </app-sidebar>
 
 <app-viewer-settings>

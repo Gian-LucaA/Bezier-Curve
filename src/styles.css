@@ -28,6 +28,21 @@ button {
     font-family: inherit;
 }
 
+button:disabled {
+    background: var(--border-color);
+    color: #888;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+    opacity: 0.6;
+}
+
+button:disabled:hover {
+    background: var(--border-color);
+    transform: none;
+    box-shadow: none;
+}
+
 button:hover {
     background: #4ea3df;
     transform: translateY(-2px);
