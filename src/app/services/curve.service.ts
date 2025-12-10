@@ -13,6 +13,7 @@ export class CurveService {
   public addCurve(): Curve {
     const curve = new Curve(this.curves.length);
     this.curves.push(curve);
+    this.currentCurveId = curve.getId()!;
     return curve;
   }
 
