@@ -3,16 +3,23 @@
     color: var(--text-color);
 
     border: 1px solid var(--border-color);
-    box-shadow: 10px 10px 15px var(--shadow-color);
+    box-shadow: 0 6px 20px var(--shadow-color);
 
-    width: 250px;
+    width: 260px;
     position: fixed;
     top: 10px;
     left: 10px;
     bottom: 10px;
-    border-radius: 25px;
-    padding: 20px;
+    border-radius: 30px;
+
+    padding: 26px 22px;
     overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    backdrop-filter: blur(6px);
 }
 
 .tab-list {
@@ -28,29 +35,46 @@
 }
 
 .tab-button {
+    background: var(--background-color-secondary);
+    color: var(--text-color);
     border: 1px solid var(--border-color);
-    background: var(--background-color);
-    padding: 6px 10px;
-    border-radius: 8px;
+    padding: 6px 12px;
+    border-radius: 10px;
     cursor: pointer;
     font-size: 14px;
-    transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    box-shadow: 0 1px 3px var(--shadow-color);
+    transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+}
+
+.tab-button.active {
+    background: var(--primary-color);
+    color: white;
+    border-color: var(--primary-color);
+    box-shadow: 0 3px 8px var(--shadow-color);
+    transform: translateY(-2px);
 }
 
 .tab-button:hover {
-    background: var(--background-color-secondary);
-    border-color: var(--accent-color);
-    transform: translateY(-1px);
+    background: var(--primary-color);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px var(--shadow-color);
 }
 
 .add-tab {
-    font-weight: bold;
+    background: var(--primary-color);
+    color: white;
+    font-weight: 600;
+    border: none;
 }
 
 .delete-tab {
-    color: var(--accent-color);
-    font-weight: bold;
-    padding: 6px 8px;
+    background: #d83a3a;
+    color: white;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-weight: 600;
+    border: none;
 }
 
 .curve-actions {

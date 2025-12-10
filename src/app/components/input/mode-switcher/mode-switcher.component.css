@@ -1,15 +1,15 @@
 .mode-switcher { display:flex; gap:8px; align-items:center; }
 .mode-btn {
   padding:6px 10px;
-  border:1px solid #ccc;
-  background:#fff;
   border-radius:4px;
+  opacity: 0.5;
   cursor:pointer;
   user-select:none;
 }
 .mode-btn.active {
-  background:#007acc;
+  background:#0062a3;
+  opacity: 1;
   color:#fff;
-  border-color:#0062a3;
+  border-color:#001c2f;
 }
 .mode-btn:focus { outline:2px solid #90c7ff; }

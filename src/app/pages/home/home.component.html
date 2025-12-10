@@ -36,11 +36,11 @@
     <div>
         Options:
         <button (click)="clearPoints()"
-            [disabled]="curveService.getCurves()[curveService.getCurrentCurveId()]?.getPoints()!.length === 0">Clear
+            [disabled]="curveService.getCurves()[curveService.getCurrentCurveId()]!.getPoints()!.length === 0">Clear
             Curve</button>
     </div>
     <br>
-    <div>
+    <div class="zoom-controls">
         Zoom:
         <button (click)="setScale(scale - 0.1)">-</button>
         <button (click)="setScale(scale + 0.1)">+</button>

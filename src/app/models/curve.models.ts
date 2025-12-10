@@ -257,6 +257,7 @@ export class Curve {
     this.visualizationPoints = [];
     this.visualizationLines = [];
     this.visualizationT = 0.5;
+    this.visualizationPoint = null;
   }
 
   public clearCurve() {

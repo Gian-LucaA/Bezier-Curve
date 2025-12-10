@@ -4,7 +4,8 @@
   </div>
   <div class="tab-list">
     <ng-container *ngFor="let tab of curves; let ti = index">
-      <button class="tab-button" (click)="curveService.setCurrentCurveId(tab.getId()!)">
+      <button class="tab-button" [class.active]="tab.getId() === curveService.getCurrentCurveId()"
+        (click)="curveService.setCurrentCurveId(tab.getId()!)">
         Kurve {{ tab.getId() }}
       </button>
     </ng-container>
