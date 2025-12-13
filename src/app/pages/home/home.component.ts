@@ -48,16 +48,12 @@ export class HomeComponent implements OnInit {
     this.curveService.addCurve();
     this.curveService.setCurrentCurveId(0);
     this.setScale(1);
-    this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.load();
+    this.curveService.load();
     this.save();
   }
 
   save() {
-    this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.save();
+    this.curveService.save();
   }
 
   onOverlayClick(event: MouseEvent) {

@@ -10,6 +10,28 @@ export class CurveService {
 
   constructor() {}
 
+  public save(): void {
+    const data = JSON.stringify(this.curves);
+    localStorage.setItem('curves', data);
+  }
+
+  public load(): void {
+    const data = localStorage.getItem('curves');
+    if (data) {
+      const parsedCurves = JSON.parse(data);
+      this.curves = parsedCurves.map((curveData: any) => {
+        const curve = new Curve(curveData['id']);
+        curveData['points'].forEach((pointData: any) => {
+          curve.addPoint(pointData);
+        });
+        return curve;
+      });
+    }
+    if (this.curves.length === 0) {
+      this.addCurve();
+    }
+  }
+
   public addCurve(): Curve {
     const curve = new Curve(this.curves.length);
     this.curves.push(curve);

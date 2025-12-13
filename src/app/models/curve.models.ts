@@ -178,32 +178,6 @@ export class Curve {
     return `hsl(${hue}, 80%, 50%)`;
   }
 
-  public load(): void {
-    const raw = localStorage.getItem('curve_points_' + this.id);
-    if (raw) {
-      try {
-        const parsed: any[] = JSON.parse(raw);
-
-        if (Array.isArray(parsed)) {
-          this.points = parsed.map((d) => ({
-            ...d,
-            x: d.x,
-            y: d.y,
-          }));
-        }
-      } catch (err) {
-        console.error('Loading Points not possible:', err);
-      }
-    }
-  }
-
-  public save(): void {
-    localStorage.setItem(
-      'curve_points_' + this.id,
-      JSON.stringify(this.points)
-    );
-  }
-
   public getId(): number | undefined {
     return this.id;
   }
