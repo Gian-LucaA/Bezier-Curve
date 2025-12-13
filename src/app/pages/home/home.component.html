@@ -9,6 +9,10 @@
             [attr.x2]="l.x2 * scale" [attr.y2]="l.y2 * scale" [attr.stroke]="l.color" stroke-width="2"
             stroke-dasharray="2" />
 
+        <g *ngFor="let p of curve.getVisualizationPoints()" [style.cursor]="'default'">
+            <circle [attr.cx]="p.x * scale" [attr.cy]="p.y * scale" [attr.fill]="p.color" r="4"></circle>
+        </g>
+
         <g *ngFor="let p of curve.getPoints()" (mousedown)="onClickPoint(p)"
             [style.cursor]="mode === 'move' || mode === 'remove' ? 'pointer' : 'default'">
             <circle [attr.cx]="p.x * scale" [attr.cy]="p.y * scale" [attr.fill]="p.color" r="8"></circle>

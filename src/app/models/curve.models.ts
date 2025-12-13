@@ -229,6 +229,17 @@ export class Curve {
     return this.visualizationPoint;
   }
 
+  public getVisualizationPoints(): Point[] {
+    let visualizationPoints: Point[] = [];
+    this.visualizationPoints.forEach((level, index) => {
+      level.forEach((p) => {
+        p.color = this.colorFromDepth(index);
+        visualizationPoints.push(p);
+      });
+    });
+    return visualizationPoints;
+  }
+
   public clear(): void {
     this.points = [];
     this.lines = [];
