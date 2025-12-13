@@ -13,7 +13,7 @@ export class CurveService {
   public addCurve(): Curve {
     const curve = new Curve(this.curves.length);
     this.curves.push(curve);
-    this.currentCurveId = curve.getId()!;
+    this.setCurrentCurveId(curve.getId()!);
     return curve;
   }
 
@@ -42,6 +42,7 @@ export class CurveService {
   }
 
   public setCurrentCurveId(id: number): void {
+    this.getCurveById(this.currentCurveId)?.clearVisualization();
     this.currentCurveId = id;
   }
 
