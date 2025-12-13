@@ -12,7 +12,8 @@
     <button class="tab-button add-tab" (click)="curveService.addCurve()">+</button>
   </div>
   <div class="curve-actions">
-    <button class="tab-button delete-current" (click)="curveService.removeCurveById(curveService.getCurrentCurveId())">
+    <button class="tab-button delete-current" (click)="curveService.removeCurveById(curveService.getCurrentCurveId())"
+      [disabled]="curveService.getCurvesLength() === 1">
       Kurve entfernen
     </button>
   </div>

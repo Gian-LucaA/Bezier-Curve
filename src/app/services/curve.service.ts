@@ -57,6 +57,7 @@ export class CurveService {
     if (this.currentCurveId >= this.curves.length) {
       this.currentCurveId = this.curves.length - 1;
     }
+    this.save();
   }
 
   public getCurves(): Curve[] {
@@ -70,5 +71,9 @@ export class CurveService {
 
   public getCurrentCurveId(): number {
     return this.currentCurveId;
+  }
+
+  public getCurvesLength(): number {
+    return this.curves.length;
   }
 }

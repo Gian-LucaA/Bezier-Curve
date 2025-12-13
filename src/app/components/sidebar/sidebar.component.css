@@ -112,3 +112,12 @@
     transform: translateY(-2px);
     box-shadow: 0 4px 10px var(--shadow-color);
 }
+
+.delete-current:disabled {
+    background: var(--border-color);
+    color: #888;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+    opacity: 0.6;
+}
