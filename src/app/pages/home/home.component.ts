@@ -110,28 +110,33 @@ export class HomeComponent implements OnInit {
   }
 
   onMovePoint(point: Point): void {
-    const onMouseMove = (event: MouseEvent) => {
-      const p = { x: event.clientX, y: event.clientY };
+    if (
+      this.curveService.getCurveIdToPoint(point) ==
+      this.curveService.getCurrentCurveId()
+    ) {
+      const onMouseMove = (event: MouseEvent) => {
+        const p = { x: event.clientX, y: event.clientY };
 
-      const logicalX = this.snapToGrid(p.x / this.scale);
-      const logicalY = this.snapToGrid(p.y / this.scale);
+        const logicalX = this.snapToGrid(p.x / this.scale);
+        const logicalY = this.snapToGrid(p.y / this.scale);
 
-      point.x = logicalX;
-      point.y = logicalY;
-      this.curveService
-        .getCurveById(this.curveService.getCurrentCurveId())
-        ?.updateCurve();
-    };
+        point.x = logicalX;
+        point.y = logicalY;
+        this.curveService
+          .getCurveById(this.curveService.getCurrentCurveId())
+          ?.updateCurve();
+      };
 
-    const onMouseUp = () => {
-      document.removeEventListener('mousemove', onMouseMove);
-      document.removeEventListener('mouseup', onMouseUp);
-      this.save();
-      console.log('Stopped moving point');
-    };
+      const onMouseUp = () => {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        this.save();
+        console.log('Stopped moving point');
+      };
 
-    document.addEventListener('mousemove', onMouseMove);
-    document.addEventListener('mouseup', onMouseUp);
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+    }
   }
 
   setScale(scale: number) {

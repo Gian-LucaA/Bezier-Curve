@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Curve } from '../models/curve.models';
+import { Point } from '../models/point.model';
 
 @Injectable({
   providedIn: 'root',
@@ -75,5 +76,14 @@ export class CurveService {
 
   public getCurvesLength(): number {
     return this.curves.length;
+  }
+
+  public getCurveIdToPoint(point: Point): number | null {
+    for (let curve of this.curves) {
+      if (curve.getPoints().includes(point)) {
+        return curve.getId()!;
+      }
+    }
+    return null;
   }
 }
