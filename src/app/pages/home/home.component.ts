@@ -59,7 +59,7 @@ export class HomeComponent implements OnInit {
     window.addEventListener(
       'wheel',
       (event: WheelEvent) => {
-        this.onMouseWheel(event);
+        this.onMouseWheelChange(event);
       },
       { passive: false }
     );
@@ -100,7 +100,7 @@ export class HomeComponent implements OnInit {
     return `${this.viewBoxX} ${this.viewBoxY} ${w} ${h}`;
   }
 
-  onMouseWheel(event: WheelEvent) {
+  onMouseWheelChange(event: WheelEvent) {
     event.preventDefault();
 
     const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(event.x, event.y);
