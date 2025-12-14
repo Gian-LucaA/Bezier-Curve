@@ -2,6 +2,7 @@ import {
   Component,
   effect,
   ElementRef,
+  Host,
   HostListener,
   OnInit,
   Renderer2,
@@ -81,7 +82,7 @@ export class HomeComponent implements OnInit {
 
   @HostListener('document:mousemove', ['$event'])
   onDocumentMouseMove(event: MouseEvent) {
-    if (this.isPanning && this.mode === 'pan') {
+    if (this.isPanning) {
       const dx = event.clientX - this.panStartX;
       const dy = event.clientY - this.panStartY;
 
@@ -92,6 +93,43 @@ export class HomeComponent implements OnInit {
   @HostListener('document:mouseup')
   onDocumentMouseUp() {
     this.isPanning = false;
+  }
+
+  @HostListener('document:mousedown', ['$event'])
+  onDocumentMouseDown(event: MouseEvent) {
+    const target = event.target as HTMLElement;
+
+    const pointEl = target.closest('[data-point-id]') as HTMLElement | null;
+    if (!pointEl) {
+      if (event.button === 0 && target.tagName === 'svg') {
+        this.addPointToPosition(event);
+      } else if (event.button === 2 && this.isPanning === false && target.tagName === 'svg') {
+        this.isPanning = true;
+        this.panStartX = event.clientX;
+        this.panStartY = event.clientY;
+        this.panStartViewBoxX = this.viewBoxX;
+        this.panStartViewBoxY = this.viewBoxY;
+      }
+      return;
+    }
+
+    const pointId = pointEl.dataset['pointId'];
+    if (!pointId) return;
+
+    const point = this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.getPoints()
+      .find(p => p.id === pointId);
+
+    if (!point) return;
+
+    if (event.button === 2) this.removePoint(point);
+    if (event.button === 0) this.movePoint(point);
+  }
+
+  @HostListener('document:contextmenu', ['$event'])
+  onDocumentContextMenu(event: MouseEvent) {
+    event.preventDefault();
   }
 
   get viewBoxString(): string {
@@ -109,21 +147,6 @@ export class HomeComponent implements OnInit {
     const newScale = this.scale * (1 + delta);
 
     this.setScale(newScale, viewBoxX, viewBoxY);
-  }
-
-  onOverlayClick(event: MouseEvent) {
-    if (this.mode == 'add') this.addPointToPosition(event);
-  }
-
-  onSvgMouseDown(event: MouseEvent) {
-    if (this.mode === 'pan') {
-      event.preventDefault();
-      this.isPanning = true;
-      this.panStartX = event.clientX;
-      this.panStartY = event.clientY;
-      this.panStartViewBoxX = this.viewBoxX;
-      this.panStartViewBoxY = this.viewBoxY;
-    }
   }
 
   onResetClick(event: MouseEvent) {
@@ -148,11 +171,6 @@ export class HomeComponent implements OnInit {
         .getCurveById(this.curveService.getCurrentCurveId())
         ?.clearVisualization();
     }
-  }
-
-  onClickPoint(point: Point): void {
-    if (this.mode === 'remove') this.removePoint(point);
-    if (this.mode === 'move') this.movePoint(point);
   }
 
   save() {
@@ -298,7 +316,11 @@ export class HomeComponent implements OnInit {
   }
 
   private addPointToPosition(event: MouseEvent): void {
-    const p = this.svgPoint(event);
+
+    const svg = (event.target as HTMLElement).closest('svg') as SVGSVGElement;
+    if (!svg) return;
+
+    const p = this.svgPoint(event, svg);
 
     const snappedX = this.snapToGrid(p.x);
     const snappedY = this.snapToGrid(p.y);
@@ -323,8 +345,7 @@ export class HomeComponent implements OnInit {
     this.save();
   }
 
-  private svgPoint(event: MouseEvent): { x: number; y: number } {
-    const svg = event.currentTarget as unknown as SVGSVGElement;
+  private svgPoint(event: MouseEvent, svg: SVGSVGElement): { x: number; y: number } {
     const pt = svg.createSVGPoint();
     pt.x = event.clientX;
     pt.y = event.clientY;
