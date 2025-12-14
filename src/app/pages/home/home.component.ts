@@ -1,5 +1,6 @@
 import {
   Component,
+  effect,
   ElementRef,
   HostListener,
   OnInit,
@@ -30,18 +31,15 @@ import { ViewerSettingsComponent } from '../../components/viewer-settings/viewer
 export class HomeComponent implements OnInit {
   @ViewChild('bg', { static: true }) bg!: ElementRef<HTMLElement>;
 
-  // ViewBox properties
   viewBoxX = -window.innerWidth / 2;
   viewBoxY = -window.innerHeight / 2;
   viewBoxWidth = window.innerWidth;
   viewBoxHeight = window.innerHeight;
   scale = 1;
 
-  // Base properties frü Scalierung des Ratsers und der Punkte diesem entsprechend
   private baseSpacing = 20;
   private basePointSize = 2;
 
-  // Properties für die Verschiebung
   private isPanning = false;
   private panStartX = 0;
   private panStartY = 0;
@@ -56,7 +54,16 @@ export class HomeComponent implements OnInit {
   constructor(
     private renderer: Renderer2,
     protected curveService: CurveService
-  ) { }
+  ) {
+
+    window.addEventListener(
+      'wheel',
+      (event: WheelEvent) => {
+        this.onMouseWheel(event);
+      },
+      { passive: false }
+    );
+  }
 
   ngOnInit() {
     this.curveService.addCurve();
@@ -67,7 +74,7 @@ export class HomeComponent implements OnInit {
   }
 
   @HostListener('window:resize')
-  onResize() {
+  onWindowsResize() {
     this.viewBoxWidth = window.innerWidth;
     this.viewBoxHeight = window.innerHeight;
   }
@@ -77,23 +84,8 @@ export class HomeComponent implements OnInit {
     if (this.isPanning && this.mode === 'pan') {
       const dx = event.clientX - this.panStartX;
       const dy = event.clientY - this.panStartY;
-      
-      const scaleX = this.viewBoxWidth / window.innerWidth / this.scale;
-      const scaleY = this.viewBoxHeight / window.innerHeight / this.scale;
-      
-      this.viewBoxX = this.panStartViewBoxX - dx * scaleX;
-      this.viewBoxY = this.panStartViewBoxY - dy * scaleY;
 
-      const spacing = Math.max(1, Math.round(this.baseSpacing * this.scale));
-
-      const bgX = (spacing / 2) - (this.viewBoxX * this.scale);
-      const bgY = (spacing / 2) - (this.viewBoxY * this.scale);
-      
-      this.renderer.setStyle(
-        this.bg.nativeElement,
-        'background-position',
-        `${bgX}px ${bgY}px`
-      );
+      this.panViewBox(dx, dy);
     }
   }
 
@@ -108,8 +100,15 @@ export class HomeComponent implements OnInit {
     return `${this.viewBoxX} ${this.viewBoxY} ${w} ${h}`;
   }
 
-  save() {
-    this.curveService.save();
+  onMouseWheel(event: WheelEvent) {
+    event.preventDefault();
+
+    const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(event.x, event.y);
+
+    const delta = -event.deltaY * 0.001;
+    const newScale = this.scale * (1 + delta);
+
+    this.setScale(newScale, viewBoxX, viewBoxY);
   }
 
   onOverlayClick(event: MouseEvent) {
@@ -132,13 +131,6 @@ export class HomeComponent implements OnInit {
     this.resetView();
   }
 
-  resetView() {
-    this.viewBoxX = -this.viewBoxWidth / 2;
-    this.viewBoxY = -this.viewBoxHeight / 2;
-    this.scale = 1;
-    this.setScale(1);
-  }
-
   onPointsUpdated(newPoints: Point[]): void {
     this.curveService
       .getCurveById(this.curveService.getCurrentCurveId())
@@ -147,31 +139,6 @@ export class HomeComponent implements OnInit {
       .getCurveById(this.curveService.getCurrentCurveId())
       ?.updateCurve();
     this.save();
-  }
-
-  showVisualization(): void {
-    this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.generateVisualization();
-  }
-
-  showCurve(): void {
-    this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.generateCurve(5);
-    this.save();
-  }
-
-  clearPoints(confirmBefore = false): void {
-    if (confirmBefore && !window.confirm('Alle Punkte löschen?')) {
-      return;
-    }
-    this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.clear();
-    if (typeof this.save === 'function') {
-      this.save();
-    }
   }
 
   onModeChange($event: string) {
@@ -184,24 +151,57 @@ export class HomeComponent implements OnInit {
   }
 
   onClickPoint(point: Point): void {
-    if (this.mode === 'remove') this.onRemovePoint(point);
-    if (this.mode === 'move') this.onMovePoint(point);
+    if (this.mode === 'remove') this.removePoint(point);
+    if (this.mode === 'move') this.movePoint(point);
   }
 
-  onMovePoint(point: Point): void {
+  save() {
+    this.curveService.save();
+  }
+
+  showVisualization(): void {
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.generateVisualization();
+  }
+
+  onShowCurve(): void {
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.generateCurve(5);
+    this.save();
+  }
+
+  onClearPoints(confirmBefore = false): void {
+    if (confirmBefore && !window.confirm('Alle Punkte löschen?')) {
+      return;
+    }
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())
+      ?.clear();
+    if (typeof this.save === 'function') {
+      this.save();
+    }
+  }
+
+  onZoomInClick(): void {
+    this.setScale(this.scale - 0.1)
+  }
+
+  onZoomOutClick(): void {
+    this.setScale(this.scale + 0.1)
+  }
+
+  private movePoint(point: Point): void {
     if (
       this.curveService.getCurveIdToPoint(point) ==
       this.curveService.getCurrentCurveId()
     ) {
       const onMouseMove = (event: MouseEvent) => {
-        const svg = document.querySelector('svg.overlay') as unknown as SVGSVGElement;
-        const pt = svg.createSVGPoint();
-        pt.x = event.clientX;
-        pt.y = event.clientY;
-        const svgP = pt.matrixTransform(svg.getScreenCTM()!.inverse());
+        const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(event.clientX, event.clientY);
 
-        const logicalX = this.snapToGrid(svgP.x);
-        const logicalY = this.snapToGrid(svgP.y);
+        const logicalX = this.snapToGrid(viewBoxX);
+        const logicalY = this.snapToGrid(viewBoxY);
 
         point.x = logicalX;
         point.y = logicalY;
@@ -214,7 +214,6 @@ export class HomeComponent implements OnInit {
         document.removeEventListener('mousemove', onMouseMove);
         document.removeEventListener('mouseup', onMouseUp);
         this.save();
-        console.log('Stopped moving point');
       };
 
       document.addEventListener('mousemove', onMouseMove);
@@ -222,49 +221,7 @@ export class HomeComponent implements OnInit {
     }
   }
 
-  setScale(scale: number) {
-    const clamped = Math.max(0.1, Math.min(scale, 10));
-    
-    // Aktueller Mittelpunkt
-    const centerX = this.viewBoxX + (this.viewBoxWidth / this.scale) / 2;
-    const centerY = this.viewBoxY + (this.viewBoxHeight / this.scale) / 2;
-    
-    this.scale = clamped;
-    
-    // ViewBox beim skalieren zentrieren
-    this.viewBoxX = centerX - (this.viewBoxWidth / this.scale) / 2;
-    this.viewBoxY = centerY - (this.viewBoxHeight / this.scale) / 2;
-
-    const spacing = Math.max(1, Math.round(this.baseSpacing * this.scale));
-    const pointSize = Math.max(1, Math.round(this.basePointSize * this.scale));
-    const spacingPx = `${spacing}px`;
-    const pointSizePx = `${pointSize}px`;
-
-    const bgEl = this.bg.nativeElement;
-    this.renderer.setStyle(bgEl, '--point-spacing', spacingPx);
-    this.renderer.setStyle(bgEl, '--point-size', pointSizePx);
-
-    this.renderer.setStyle(
-      bgEl,
-      'background-size',
-      `${spacing}px ${spacing}px`
-    );
-    // Hintergrund zentriert mit viewBox-Position
-    const bgX = (spacing / 2) - (this.viewBoxX * this.scale);
-    const bgY = (spacing / 2) - (this.viewBoxY * this.scale);
-    this.renderer.setStyle(
-      bgEl,
-      'background-position',
-      `${bgX}px ${bgY}px`
-    );
-    this.renderer.setStyle(
-      bgEl,
-      'background-image',
-      `radial-gradient(var(--point-color) ${pointSizePx}, transparent calc(${pointSizePx} + 1px))`
-    );
-  }
-
-  private onRemovePoint(point: Point): void {
+  private removePoint(point: Point): void {
     this.curveService
       .getCurveById(this.curveService.getCurrentCurveId())
       ?.removePoint(point);
@@ -272,6 +229,67 @@ export class HomeComponent implements OnInit {
       .getCurveById(this.curveService.getCurrentCurveId())
       ?.updateCurve();
     this.save();
+  }
+
+  private panViewBox(deltaX: number, deltaY: number): void {
+    deltaX = this.panStartViewBoxX - deltaX * (this.viewBoxWidth / window.innerWidth / this.scale);
+    deltaY = this.panStartViewBoxY - deltaY * (this.viewBoxHeight / window.innerHeight / this.scale);
+
+    this.viewBoxX = deltaX;
+    this.viewBoxY = deltaY;
+    this.updateBackground();
+  }
+
+  private resetView() {
+    this.viewBoxX = -this.viewBoxWidth / 2;
+    this.viewBoxY = -this.viewBoxHeight / 2;
+    this.scale = 1;
+    this.setScale(1);
+  }
+
+  private convertPixelToViewBoxCoordinates(x: number, y: number): { viewBoxX: number; viewBoxY: number } {
+    const viewBoxX = this.scalePixelValueToViewBoxScale(x) + this.viewBoxX;
+    const viewBoxY = this.scalePixelValueToViewBoxScale(y) + this.viewBoxY;
+
+    return { viewBoxX, viewBoxY };
+  }
+
+  scalePixelValueToViewBoxScale(scaleValue: number): number {
+    return scaleValue * (this.viewBoxWidth / window.innerWidth / this.scale);
+  }
+
+  private setScale(scale: number, centerX = 0, centerY = 0): void {
+    const oldScale = this.scale;
+    const clamped = Math.max(0.1, Math.min(scale, 10));
+
+    console.log(`Setting scale from ${oldScale} to ${clamped}`);
+    console.log(`CenterX: ${centerX}, CenterY: ${centerY}`);
+
+    this.scale = clamped;
+
+    const newWidth = this.viewBoxWidth / this.scale;
+    const newHeight = this.viewBoxHeight / this.scale;
+
+    this.viewBoxX = - newWidth / 2;
+    this.viewBoxY = - newHeight / 2;
+
+    this.updateBackground();
+  }
+
+  private updateBackground(): void {
+    const spacing = Math.max(1, Math.round(this.baseSpacing * this.scale));
+    const pointSize = Math.max(1, Math.round(this.basePointSize * this.scale));
+
+    const bgEl = this.bg.nativeElement;
+    const bgX = (spacing / 2) - (this.viewBoxX * this.scale);
+    const bgY = (spacing / 2) - (this.viewBoxY * this.scale);
+
+    this.renderer.setStyle(bgEl, '--point-spacing', `${spacing}px`);
+    this.renderer.setStyle(bgEl, '--point-size', `${pointSize}px`);
+    this.renderer.setStyle(bgEl, 'background-size', `${spacing}px ${spacing}px`);
+    this.renderer.setStyle(bgEl, 'background-position', `${bgX}px ${bgY}px`);
+    this.renderer.setStyle(bgEl, 'background-image',
+      `radial-gradient(var(--point-color) ${pointSize}px, transparent calc(${pointSize}px + 1px))`);
   }
 
   private snapToGrid(value: number): number {
@@ -287,8 +305,8 @@ export class HomeComponent implements OnInit {
 
     const d: Point = {
       id: `P${this.curveService
-          .getCurveById(this.curveService.getCurrentCurveId())
-          ?.getPoints().length
+        .getCurveById(this.curveService.getCurrentCurveId())
+        ?.getPoints().length
         }`,
       x: snappedX,
       y: snappedY,
