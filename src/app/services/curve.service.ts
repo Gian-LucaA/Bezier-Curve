@@ -86,4 +86,14 @@ export class CurveService {
     }
     return null;
   }
+
+  public updateCuvePoition(id: number, deltaX: number, deltaY: number): void {
+    const curve = this.getCurveById(id);
+    if (!curve) return;
+    
+    curve.getPoints().forEach((point) => {
+      point.x = deltaX;
+      point.y = deltaY;
+    });
+  }
 }

@@ -99,32 +99,53 @@ export class HomeComponent implements OnInit {
   onDocumentMouseDown(event: MouseEvent) {
     const target = event.target as HTMLElement;
 
-    const pointEl = target.closest('[data-point-id]') as HTMLElement | null;
-    if (!pointEl) {
-      if (event.button === 0 && target.tagName === 'svg') {
-        this.addPointToPosition(event);
-      } else if (event.button === 2 && this.isPanning === false && target.tagName === 'svg') {
+    if (this.mode === 'point') {
+      const el = target.closest('[data-point-id]') as HTMLElement | null;
+      if (!el) {
+        if (event.button === 0 && target.tagName === 'svg') {
+          this.addPointToPosition(event);
+        } else if (event.button === 2 && this.isPanning === false && target.tagName === 'svg') {
+          this.isPanning = true;
+          this.panStartX = event.clientX;
+          this.panStartY = event.clientY;
+          this.panStartViewBoxX = this.viewBoxX;
+          this.panStartViewBoxY = this.viewBoxY;
+        }
+        return;
+      }
+
+      const pointId = el.dataset['pointId'];
+      if (!pointId) return;
+
+      const point = this.curveService
+        .getCurveById(this.curveService.getCurrentCurveId())
+        ?.getPoints()
+        .find(p => p.id === pointId);
+
+      if (!point) return;
+
+      if (event.button === 0) this.movePoint(point);
+      if (event.button === 2) this.removePoint(point);
+    } else if (this.mode === 'curve') {
+      const el = target.closest('[data-curve-id]') as HTMLElement | null;
+      if (!el && event.button === 2 && this.isPanning === false && target.tagName === 'svg') {
         this.isPanning = true;
         this.panStartX = event.clientX;
         this.panStartY = event.clientY;
         this.panStartViewBoxX = this.viewBoxX;
         this.panStartViewBoxY = this.viewBoxY;
+        return;
       }
-      return;
+
+      const curveIdStr = el?.dataset['curveId'];
+      if (!curveIdStr) return;
+
+      const curveId = parseInt(curveIdStr, 10);
+      this.curveService.setCurrentCurveId(curveId);
+
+      if(event.button === 0) this.moveCurve(curveId, event);
+      if (event.button === 2) this.curveService.removeCurveById(curveId);
     }
-
-    const pointId = pointEl.dataset['pointId'];
-    if (!pointId) return;
-
-    const point = this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.getPoints()
-      .find(p => p.id === pointId);
-
-    if (!point) return;
-
-    if (event.button === 2) this.removePoint(point);
-    if (event.button === 0) this.movePoint(point);
   }
 
   @HostListener('document:contextmenu', ['$event'])
@@ -208,6 +229,46 @@ export class HomeComponent implements OnInit {
 
   onZoomOutClick(): void {
     this.setScale(this.scale + 0.1)
+  }
+
+  private moveCurve(id: number, startEvent: MouseEvent): void {
+    const curve = this.curveService.getCurveById(id);
+    if (!curve) return;
+
+    const { viewBoxX: startViewBoxX, viewBoxY: startViewBoxY } = 
+      this.convertPixelToViewBoxCoordinates(startEvent.clientX, startEvent.clientY);
+    
+    let lastX = this.snapToGrid(startViewBoxX);
+    let lastY = this.snapToGrid(startViewBoxY);
+
+    const onMouseMove = (event: MouseEvent) => {
+      const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(event.clientX, event.clientY);
+
+      const logicalX = this.snapToGrid(viewBoxX);
+      const logicalY = this.snapToGrid(viewBoxY);
+
+      const deltaX = logicalX - lastX;
+      const deltaY = logicalY - lastY;
+
+      lastX = logicalX;
+      lastY = logicalY;
+
+      curve.getPoints().forEach((point) => {
+        point.x += deltaX;
+        point.y += deltaY;
+      });
+
+      curve.updateCurve();
+    };
+
+    const onMouseUp = () => {
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
+      this.save();
+    };
+
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
   }
 
   private movePoint(point: Point): void {
