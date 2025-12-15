@@ -82,7 +82,9 @@
             | keyvalue; track connectionPair.key.id) {
             Curve ID: {{ connectionPair.value.getId() }} | {{ connectionPair.key.id }} <button
                 (click)="curveService.setTransitionC1(connectionPair.key)">C1</button>
-            <button (click)="curveService.setTransitionC2(connectionPair.key)">C2</button><br>
+            <button (click)="curveService.setTransitionC2(connectionPair.key)">C2</button>
+            <button class="disconnect"
+                (click)="curveService.disconnectPoints(connectionPair.key)">Disconnect</button><br>
             }
         </div>
     </div>

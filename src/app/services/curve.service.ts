@@ -12,14 +12,32 @@ export class CurveService {
 
   constructor() {}
 
+  public disconnectPoints(point: Point): void {
+    const curve = this.getCurveById(this.getCurveIdToPoint(point)!);
+
+    if (!curve) return;
+    curve.changePointReference(point);
+    this.connectedPoints.delete(point);
+    this.updateCurves();
+  }
+
   public setTransitionC1(point: Point): void {
     const curve = this.getCurveById(this.getCurrentCurveId())!;
     const nextCurvePoint = curve.pointIsFirst(point)
       ? curve.getPoints()[1]
       : curve.getPoints()[curve.getPoints().length - 2];
 
-    const m = (nextCurvePoint.y - point.y) / (nextCurvePoint.x - point.x);
-    const b = point.y - m * point.x;
+    const dx = nextCurvePoint.x - point.x;
+
+    const isVertical = dx === 0;
+
+    let m = 0;
+    let b = 0;
+
+    if (!isVertical) {
+      m = (nextCurvePoint.y - point.y) / dx;
+      b = point.y - m * point.x;
+    }
 
     const curveToModify = this.getCurveById(
       this.getCurveIdToPoint(point, curve.getId()!)!
@@ -30,14 +48,20 @@ export class CurveService {
 
     const currentDistance = this.getPointDistance(point, pointToModify);
 
-    const dir = Math.sign(nextCurvePoint.x - point.x) || 1;
+    if (isVertical) {
+      const dir = Math.sign(nextCurvePoint.y - point.y) || 1;
+      pointToModify.x = point.x;
+      pointToModify.y = point.y - dir * currentDistance;
+    } else {
+      const dir = Math.sign(nextCurvePoint.x - point.x) || 1;
 
-    const newX =
-      point.x - dir * (currentDistance / Math.sqrt(1 + Math.pow(m, 2)));
-    const newY = m * newX + b;
+      const newX =
+        point.x - dir * (currentDistance / Math.sqrt(1 + Math.pow(m, 2)));
+      const newY = m * newX + b;
 
-    pointToModify.x = newX;
-    pointToModify.y = newY;
+      pointToModify.x = newX;
+      pointToModify.y = newY;
+    }
 
     this.updateCurves();
   }
@@ -48,8 +72,17 @@ export class CurveService {
       ? curve.getPoints()[1]
       : curve.getPoints()[curve.getPoints().length - 2];
 
-    const m = (nextCurvePoint.y - point.y) / (nextCurvePoint.x - point.x);
-    const b = point.y - m * point.x;
+    const dx = nextCurvePoint.x - point.x;
+
+    const isVertical = dx === 0;
+
+    let m = 0;
+    let b = 0;
+
+    if (!isVertical) {
+      m = (nextCurvePoint.y - point.y) / dx;
+      b = point.y - m * point.x;
+    }
 
     const curveToModify = this.getCurveById(
       this.getCurveIdToPoint(point, curve.getId()!)!
@@ -60,14 +93,20 @@ export class CurveService {
 
     const currentDistance = this.getPointDistance(point, nextCurvePoint);
 
-    const dir = Math.sign(nextCurvePoint.x - point.x) || 1;
+    if (isVertical) {
+      const dir = Math.sign(nextCurvePoint.y - point.y) || 1;
+      pointToModify.x = point.x;
+      pointToModify.y = point.y - dir * currentDistance;
+    } else {
+      const dir = Math.sign(nextCurvePoint.x - point.x) || 1;
 
-    const newX =
-      point.x - dir * (currentDistance / Math.sqrt(1 + Math.pow(m, 2)));
-    const newY = m * newX + b;
+      const newX =
+        point.x - dir * (currentDistance / Math.sqrt(1 + Math.pow(m, 2)));
+      const newY = m * newX + b;
 
-    pointToModify.x = newX;
-    pointToModify.y = newY;
+      pointToModify.x = newX;
+      pointToModify.y = newY;
+    }
 
     this.updateCurves();
   }
@@ -218,11 +257,13 @@ export class CurveService {
     const newCurrentCuvre = this.getCurveById(id);
     if (!newCurrentCuvre) return;
 
-    this.getCurveById(this.currentCurveId)?.getPoints().forEach(point => {
-      point.color = 'lightgrey';
-    });
+    this.getCurveById(this.currentCurveId)
+      ?.getPoints()
+      .forEach((point) => {
+        point.color = 'lightgrey';
+      });
 
-    newCurrentCuvre.getPoints().forEach(point => {
+    newCurrentCuvre.getPoints().forEach((point) => {
       point.color = 'red';
     });
 

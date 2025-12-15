@@ -39,3 +39,8 @@
     font-size: smaller;
     padding: 5px;
 }
+
+.connected-curve-overview .disconnect {
+  box-shadow: 0 -8px 8px var(--background-color-secondary);
+  background-color: #d83a3a;
+}

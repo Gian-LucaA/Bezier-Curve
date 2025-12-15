@@ -280,6 +280,22 @@ export class Curve {
     }
   }
 
+  public changePointReference(oldPoint: Point): void {
+    for (let i = 0; i < this.points.length; i++) {
+      if (this.points[i] === oldPoint) {
+        this.points[i] = { ...oldPoint };
+        if (this.pointIsLast(this.points[i])) {
+          this.points[i].id =
+            'P' + (parseInt(this.points[i - 1].id.slice(1)) + 1);
+        } else if (this.pointIsFirst(this.points[i])) {
+          this.points[i].id =
+            'P' + (parseInt(this.points[i + 1].id.slice(1)) - 1);
+        }
+        break;
+      }
+    }
+  }
+
   public removePoint(point: Point): void {
     this.points = this.points.filter((p) => p !== point);
   }
