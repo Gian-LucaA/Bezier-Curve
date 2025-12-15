@@ -121,7 +121,7 @@ export class HomeComponent implements OnInit {
       const curveId = parseInt(curveIdStr, 10);
       if (Number.isNaN(curveId)) return;
 
-      const point = this.curveService.getPointById(curveId, pointIdRaw);
+      const point = this.curveService.getPointById(pointIdRaw, curveId);
       if (!point) return;
 
       if (event.button === 0) this.movePoint(point);
@@ -280,7 +280,7 @@ export class HomeComponent implements OnInit {
 
       point.x = logicalX;
       point.y = logicalY;
-      
+
       this.curveService
         .getCurveById(this.curveService.getCurveIdToPoint(point)!)
         ?.updateCurve();

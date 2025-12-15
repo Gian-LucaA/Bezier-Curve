@@ -97,10 +97,8 @@ export class CurveService {
     });
   }
 
-  public getPointById(curveId: number, pointId: string): Point | undefined {
+  public getPointById(pointId: string, curveId = this.getCurrentCurveId()): Point | undefined {
     const curve = this.getCurveById(curveId);
-    console.log(`Getting point with id ${pointId} from curve ${curveId}`);
-    console.log(curve);
     if (!curve) return undefined;
     return curve.getPoints().find((p) => p.id === pointId);
   }
