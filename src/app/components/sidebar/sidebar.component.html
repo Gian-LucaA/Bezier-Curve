@@ -1,29 +1,35 @@
 <div class="sidebar-card">
-  <div class="sidebar-header">
-    <h2>Punkte der Kurve {{ curveService.getCurrentCurveId()}}</h2>
-  </div>
-  <div class="tab-list">
-    <ng-container *ngFor="let tab of curveService.getCurves(); let ti = index">
-      <button class="tab-button" [class.active]="tab.getId() === curveService.getCurrentCurveId()"
-        (click)="curveService.setCurrentCurveId(tab.getId()!)">
-        Kurve {{ tab.getId() }}
-      </button>
-    </ng-container>
-    <button class="tab-button add-tab" (click)="curveService.addCurve()">+</button>
-  </div>
-  <div class="curve-actions">
-    <button class="tab-button delete-current" (click)="curveService.removeCurveById(curveService.getCurrentCurveId())"
+  <div class="sidebar">
+    <div class="sidebar__header">
+      <h2>Punkte der Kurve {{ curveService.getCurrentCurveId()}}</h2>
+    </div>
+
+    <div class="sidebar__scroll">
+      <div class="sticky-top">
+        <div class="tab-list">
+          <ng-container *ngFor="let tab of curveService.getCurves(); let ti = index">
+            <button class="tab-button" [class.active]="tab.getId() === curveService.getCurrentCurveId()"
+              (click)="curveService.setCurrentCurveId(tab.getId()!)">
+              Kurve {{ tab.getId() }}
+            </button>
+          </ng-container>
+          <button class="tab-button add-tab" (click)="curveService.addCurve()">+</button>
+        </div>
+      </div>
+
+      <div>
+        Punkte
+        <ng-container
+          *ngFor="let p of curveService.getCurves()[curveService.getCurrentCurveId()].getPoints(); let i = index">
+          <app-point-edit [point]="p" (pointChange)="onPointChange($event, i)"></app-point-edit>
+        </ng-container>
+      </div>
+    </div>
+
+    <button class="remove-button" (click)="curveService.removeCurveById(curveService.getCurrentCurveId())"
       [disabled]="curveService.getCurvesLength() === 1">
       Kurve entfernen
     </button>
-  </div>
-
-  <div>
-    Punkte
-    <ng-container
-      *ngFor="let p of curveService.getCurves()[curveService.getCurrentCurveId()].getPoints(); let i = index">
-      <app-point-edit [point]="p" (pointChange)="onPointChange($event, i)"></app-point-edit>
-    </ng-container>
   </div>
 
   <ng-content></ng-content>
