@@ -46,7 +46,8 @@
 }
 
 .unselected {
-  filter: opacity(0.75);
+  filter: opacity(0.5);
+  box-shadow: none;
 }
 
 .selected {

@@ -66,7 +66,18 @@ export class CurveService {
   }
 
   public setCurrentCurveId(id: number): void {
-    this.getCurveById(this.currentCurveId)?.clearVisualization();
+    const newCurrentCuvre = this.getCurveById(id);
+    if (!newCurrentCuvre) return;
+
+    this.getCurveById(this.currentCurveId)?.getPoints().forEach(point => {
+      point.color = 'lightgrey';
+    });
+
+    newCurrentCuvre.getPoints().forEach(point => {
+      point.color = 'red';
+    });
+
+    newCurrentCuvre.clearVisualization();
     this.currentCurveId = id;
   }
 

@@ -21,6 +21,7 @@ export class SidebarComponent {
     this.curveService
       .getCurves()
       [this.curveService.getCurrentCurveId()].setPoint(index, $event);
+    
     this.pointsChange.emit(
       this.curveService
         .getCurves()
