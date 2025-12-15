@@ -168,6 +168,11 @@ export class HomeComponent implements OnInit {
   }
 
   onMouseWheelChange(event: WheelEvent) {
+    const target = event.target as HTMLElement | null;
+    if (!target || !target.closest('svg')) {
+      return;
+    }
+
     event.preventDefault();
 
     const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(

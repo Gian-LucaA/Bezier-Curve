@@ -13,8 +13,17 @@ export class Curve {
   private visualizationPoints: Point[][] = [];
   private visualizationT: number = 0.5;
 
+  public color: string = this.colorFromId(this.id);
+
   constructor(id: number) {
     this.id = id;
+    this.color = this.colorFromId(id);
+  }
+
+  private colorFromId(id: number): string {
+    const goldenRatio = 0.618033988749895;
+    const hue = (id * goldenRatio * 360) % 360;
+    return `hsl(${hue}, 70%, 50%)`;
   }
 
   public connectTo(oldPoint: Point, newPoint: Point): void {
@@ -171,7 +180,7 @@ export class Curve {
         x2: points[points.length - 1].x,
         y2: points[points.length - 1].y,
         length: len,
-        color: 'blue',
+        color: this.color,
       });
       return;
     }

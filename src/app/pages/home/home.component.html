@@ -50,10 +50,12 @@
     </div>
     <br>
     <div class="zoom-controls">
-        Zoom:
-        <button (click)="onZoomInClick()">-</button>
-        <button (click)="onZoomOutClick()">+</button>
-        <button (click)="onResetClick($event)">Reset</button>
+        <div style="gap: 5px; display: flex; align-items: center;">
+            Zoom:
+            <button (click)="onZoomInClick()">-</button>
+            <button (click)="onZoomOutClick()">+</button>
+            <button (click)="onResetClick($event)">Reset</button>
+        </div>
     </div>
     <div>
         Show Bezier Curve:

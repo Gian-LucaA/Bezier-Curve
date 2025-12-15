@@ -23,7 +23,7 @@ button {
     border-radius: 10px;
     font-weight: 500;
     cursor: pointer;
-    transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+    transition: background 0.15s, filter 0.15s;
     box-shadow: 0 2px 6px var(--shadow-color);
     font-family: inherit;
 }
@@ -44,7 +44,8 @@ button:disabled:hover {
 }
 
 button:hover {
-    background: #4ea3df;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px var(--shadow-color);
+    background: #4ea3df; /* etwas heller */
+    filter: brightness(1.04);
+    transform: none;
+    box-shadow: 0 0 0 var(--shadow-color);
 }
