@@ -16,6 +16,7 @@ import { Point } from '../../models/point.model';
 import { ModeOption, modeOptions } from '../../models/modeOption.model';
 import { CurveService } from '../../services/curve.service';
 import { ViewerSettingsComponent } from '../../components/viewer-settings/viewer-settings.component';
+import { SwitchComponent } from '../../components/input/switch/switch.component';
 
 @Component({
   selector: 'app-home',
@@ -25,6 +26,7 @@ import { ViewerSettingsComponent } from '../../components/viewer-settings/viewer
     ModeSwitcherComponent,
     InputSliderComponent,
     ViewerSettingsComponent,
+    SwitchComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
@@ -37,6 +39,7 @@ export class HomeComponent implements OnInit {
   viewBoxWidth = window.innerWidth;
   viewBoxHeight = window.innerHeight;
   scale = 1;
+  showControlLinesAndPoints = true;
 
   private baseSpacing = 20;
   private basePointSize = 2;

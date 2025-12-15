@@ -5,7 +5,8 @@
             [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" [attr.stroke]="l.color" stroke-width="2"
             stroke-dasharray="8" />
 
-        <!-- Unsichtbar, für größree clickable Fläche. -->
+        <!-- Unsichtbar, für größere clickable Fläche. -->
+        @if(showControlLinesAndPoints){
         <line *ngFor="let l of curve.getLines()" [style.cursor]="mode == 'curve' ? 'pointer': 'default'"
             [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" stroke="transparent"
             [attr.data-curve-id]="curve.getId()" stroke-width="14" stroke-linecap="round"
@@ -24,6 +25,7 @@
             <text [attr.x]="p.x" [attr.y]="p.y" dy=".35em" fill="black" font-size="10" text-anchor="middle"
                 style="user-select: none; pointer-events: none;">{{p.id}}</text>
         </g>
+        }
 
         <g *ngIf="curve.getVisualizationPoint()">
             <circle [attr.cx]="curve.getVisualizationPoint()!.x" [attr.cy]="curve.getVisualizationPoint()!.y"
@@ -59,7 +61,9 @@
     </div>
     <div>
         Show Bezier Curve:
-        <button (click)="onShowCurve()">Show Curve</button>
+        <button (click)="onShowCurve()">Show Curve</button> <br>
+        Show Points:
+        <app-switch [(value)]="showControlLinesAndPoints"></app-switch>
     </div>
     <div>
         @if(mode === 'visualisation'){

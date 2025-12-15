@@ -44,8 +44,9 @@ button:disabled:hover {
 }
 
 button:hover {
-    background: #4ea3df; /* etwas heller */
+    background: #4ea3df;
     filter: brightness(1.04);
     transform: none;
     box-shadow: 0 0 0 var(--shadow-color);
 }
+
