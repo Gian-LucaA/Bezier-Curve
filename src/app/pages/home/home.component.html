@@ -1,16 +1,14 @@
 <div #bg class="background">
-    <svg class="overlay" tabindex="0"
-        [attr.viewBox]="viewBoxString">
+    <svg class="overlay" tabindex="0" [attr.viewBox]="viewBoxString">
         @for (curve of curveService.getCurves(); track curve.getId()) {
         <line *ngFor="let l of curve.getLines()" [style.cursor]="mode == 'curve' ? 'pointer': 'default'"
-            [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2"
-            [attr.stroke]="l.color" stroke-width="2" stroke-dasharray="8" />
+            [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" [attr.stroke]="l.color" stroke-width="2"
+            stroke-dasharray="8" />
 
         <!-- Unsichtbar, für größree clickable Fläche. -->
         <line *ngFor="let l of curve.getLines()" [style.cursor]="mode == 'curve' ? 'pointer': 'default'"
-            [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2"
-            stroke="transparent" [attr.data-curve-id]="curve.getId()"
-            stroke-width="14" stroke-linecap="round"
+            [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" stroke="transparent"
+            [attr.data-curve-id]="curve.getId()" stroke-width="14" stroke-linecap="round"
             style="pointer-events: stroke;" />
 
         <line *ngFor="let l of curve.getVisualizationLines()" [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2"
@@ -20,9 +18,9 @@
             <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.fill]="p.color" r="4"></circle>
         </g>
 
-        <g *ngFor="let p of curve.getPoints()" 
-            [style.cursor]="'pointer'">
-            <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.fill]="p.color" r="8" [attr.data-point-id]="p.id" [attr.data-curve-id]="curve.getId()"></circle>
+        <g *ngFor="let p of curve.getPoints()" [style.cursor]="'pointer'">
+            <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.fill]="p.color" r="8" [attr.data-point-id]="p.id"
+                [attr.data-curve-id]="curve.getId()"></circle>
             <text [attr.x]="p.x" [attr.y]="p.y" dy=".35em" fill="black" font-size="10" text-anchor="middle"
                 style="user-select: none; pointer-events: none;">{{p.id}}</text>
         </g>
@@ -45,7 +43,7 @@
     </div>
     <br>
     <div>
-        Options:
+        Curve Options:
         <button (click)="onClearPoints()"
             [disabled]="curveService.getCurves()[curveService.getCurrentCurveId()]!.getPoints()!.length === 0">Clear
             Curve</button>
@@ -58,7 +56,7 @@
         <button (click)="onResetClick($event)">Reset</button>
     </div>
     <div>
-        <p>Show Bezier Curve:</p>
+        Show Bezier Curve:
         <button (click)="onShowCurve()">Show Curve</button>
     </div>
     <div>
@@ -70,5 +68,20 @@
         <button (click)="showVisualization()">Show Dot Visualisation</button>
         <br>
         }
+    </div>
+
+    <div>
+        @if(curveService.getConnectedCurvesByCurveId(curveService.getCurrentCurveId()).size > 0){
+        <p>Connected Curves:</p>
+        }
+        <div class="connected-curve-overview">
+            @for (connectionPair of curveService
+            .getConnectedCurvesByCurveId(curveService.getCurrentCurveId())
+            | keyvalue; track connectionPair.key.id) {
+            Curve ID: {{ connectionPair.value.getId() }} | {{ connectionPair.key.id }} <button
+                (click)="curveService.setTransitionC1(connectionPair.key)">C1</button>
+            <button (click)="curveService.setTransitionC2(connectionPair.key)">C2</button><br>
+            }
+        </div>
     </div>
 </app-viewer-settings>

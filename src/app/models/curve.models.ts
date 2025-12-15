@@ -1,3 +1,4 @@
+import { CurveService } from '../services/curve.service';
 import { Line } from './line.model';
 import { Point } from './point.model';
 
@@ -14,6 +15,42 @@ export class Curve {
 
   constructor(id: number) {
     this.id = id;
+  }
+
+  public connectTo(oldPoint: Point, newPoint: Point): void {
+    for (let i = 0; i < this.points.length; i++) {
+      if (this.points[i] === oldPoint) {
+        this.points[i] = newPoint;
+      }
+    }
+  }
+
+  public pointIsFirst(point: Point): boolean {
+    if (this.points.length === 0) {
+      return false;
+    }
+    return this.points[0] === point;
+  }
+
+  public pointIsLast(point: Point): boolean {
+    if (this.points.length === 0) {
+      return false;
+    }
+    return this.points[this.points.length - 1] === point;
+  }
+
+  public getLastPoint(): Point | null {
+    if (this.points.length === 0) {
+      return null;
+    }
+    return this.points[this.points.length - 1];
+  }
+
+  public getFirstPoint(): Point | null {
+    if (this.points.length === 0) {
+      return null;
+    }
+    return this.points[0];
   }
 
   public generateCurve(maxLineLength: number): void {
@@ -186,8 +223,46 @@ export class Curve {
     this.id = index;
   }
 
-  public addPoint(point: Point): void {
+  public addPointByPoint(point: Point): void {
     this.points.push(point);
+  }
+
+  public addPointByCoordinates(
+    x: number,
+    y: number,
+    color: string,
+    curveService: CurveService
+  ): void {
+    if (
+      curveService
+        .getConnectedPointsByCurveId(this.id)
+        .includes(this.getLastPoint()!)
+    ) {
+      this.points = [
+        {
+          x: x,
+          y: y,
+          id:
+            'P' +
+            (this.points.length > 0
+              ? parseInt(this.points[0].id.slice(1)) - 1
+              : 0),
+          color: color,
+        },
+        ...this.points,
+      ];
+    } else {
+      this.points.push({
+        x: x,
+        y: y,
+        id:
+          'P' +
+          (this.points.length > 0
+            ? parseInt(this.points[this.points.length - 1].id.slice(1)) + 1
+            : 0),
+        color: color,
+      });
+    }
   }
 
   public setPoint(index: number, point: Point): void {

@@ -56,7 +56,6 @@ export class HomeComponent implements OnInit {
     private renderer: Renderer2,
     protected curveService: CurveService
   ) {
-
     window.addEventListener(
       'wheel',
       (event: WheelEvent) => {
@@ -104,7 +103,11 @@ export class HomeComponent implements OnInit {
       if (!el) {
         if (event.button === 0 && target.tagName === 'svg') {
           this.addPointToPosition(event);
-        } else if (event.button === 2 && this.isPanning === false && target.tagName === 'svg') {
+        } else if (
+          event.button === 2 &&
+          this.isPanning === false &&
+          target.tagName === 'svg'
+        ) {
           this.isPanning = true;
           this.panStartX = event.clientX;
           this.panStartY = event.clientY;
@@ -128,7 +131,12 @@ export class HomeComponent implements OnInit {
       if (event.button === 2) this.removePoint(point);
     } else if (this.mode === 'curve') {
       const el = target.closest('[data-curve-id]') as HTMLElement | null;
-      if (!el && event.button === 2 && this.isPanning === false && target.tagName === 'svg') {
+      if (
+        !el &&
+        event.button === 2 &&
+        this.isPanning === false &&
+        target.tagName === 'svg'
+      ) {
         this.isPanning = true;
         this.panStartX = event.clientX;
         this.panStartY = event.clientY;
@@ -162,7 +170,10 @@ export class HomeComponent implements OnInit {
   onMouseWheelChange(event: WheelEvent) {
     event.preventDefault();
 
-    const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(event.x, event.y);
+    const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(
+      event.x,
+      event.y
+    );
 
     const delta = -event.deltaY * 0.001;
     const newScale = this.scale * (1 + delta);
@@ -179,9 +190,7 @@ export class HomeComponent implements OnInit {
     this.curveService
       .getCurveById(this.curveService.getCurrentCurveId())
       ?.setPoints([...newPoints]);
-    this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.updateCurve();
+    this.curveService.updateCurves();
     this.save();
   }
 
@@ -224,11 +233,11 @@ export class HomeComponent implements OnInit {
   }
 
   onZoomInClick(): void {
-    this.setScale(this.scale - 0.1)
+    this.setScale(this.scale - 0.1);
   }
 
   onZoomOutClick(): void {
-    this.setScale(this.scale + 0.1)
+    this.setScale(this.scale + 0.1);
   }
 
   private moveCurve(id: number, startEvent: MouseEvent): void {
@@ -236,13 +245,19 @@ export class HomeComponent implements OnInit {
     if (!curve) return;
 
     const { viewBoxX: startViewBoxX, viewBoxY: startViewBoxY } =
-      this.convertPixelToViewBoxCoordinates(startEvent.clientX, startEvent.clientY);
+      this.convertPixelToViewBoxCoordinates(
+        startEvent.clientX,
+        startEvent.clientY
+      );
 
     let lastX = this.snapToGrid(startViewBoxX);
     let lastY = this.snapToGrid(startViewBoxY);
 
     const onMouseMove = (event: MouseEvent) => {
-      const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(event.clientX, event.clientY);
+      const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(
+        event.clientX,
+        event.clientY
+      );
 
       const logicalX = this.snapToGrid(viewBoxX);
       const logicalY = this.snapToGrid(viewBoxY);
@@ -258,7 +273,7 @@ export class HomeComponent implements OnInit {
         point.y += deltaY;
       });
 
-      curve.updateCurve();
+      this.curveService.updateCurves();
     };
 
     const onMouseUp = () => {
@@ -273,20 +288,21 @@ export class HomeComponent implements OnInit {
 
   private movePoint(point: Point): void {
     const onMouseMove = (event: MouseEvent) => {
-      const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(event.clientX, event.clientY);
+      const { viewBoxX, viewBoxY } = this.convertPixelToViewBoxCoordinates(
+        event.clientX,
+        event.clientY
+      );
 
       const logicalX = this.snapToGrid(viewBoxX);
       const logicalY = this.snapToGrid(viewBoxY);
 
       point.x = logicalX;
       point.y = logicalY;
-
-      this.curveService
-        .getCurveById(this.curveService.getCurveIdToPoint(point)!)
-        ?.updateCurve();
+      this.curveService.updateCurves();
     };
 
     const onMouseUp = () => {
+      this.curveService.tryConnectCurve(point);
       document.removeEventListener('mousemove', onMouseMove);
       document.removeEventListener('mouseup', onMouseUp);
       this.save();
@@ -297,18 +313,21 @@ export class HomeComponent implements OnInit {
   }
 
   private removePoint(point: Point): void {
-    this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.removePoint(point);
-    this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.updateCurve();
+    // this.curveService
+    //   .getCurveById(this.curveService.getCurrentCurveId())
+    //   ?.removePoint(point);
+    this.curveService.removePoint(point, this.curveService.getCurrentCurveId());
+    this.curveService.updateCurves();
     this.save();
   }
 
   private panViewBox(deltaX: number, deltaY: number): void {
-    deltaX = this.panStartViewBoxX - deltaX * (this.viewBoxWidth / window.innerWidth / this.scale);
-    deltaY = this.panStartViewBoxY - deltaY * (this.viewBoxHeight / window.innerHeight / this.scale);
+    deltaX =
+      this.panStartViewBoxX -
+      deltaX * (this.viewBoxWidth / window.innerWidth / this.scale);
+    deltaY =
+      this.panStartViewBoxY -
+      deltaY * (this.viewBoxHeight / window.innerHeight / this.scale);
 
     this.viewBoxX = deltaX;
     this.viewBoxY = deltaY;
@@ -322,7 +341,10 @@ export class HomeComponent implements OnInit {
     this.setScale(1);
   }
 
-  private convertPixelToViewBoxCoordinates(x: number, y: number): { viewBoxX: number; viewBoxY: number } {
+  private convertPixelToViewBoxCoordinates(
+    x: number,
+    y: number
+  ): { viewBoxX: number; viewBoxY: number } {
     const viewBoxX = this.scalePixelValueToViewBoxScale(x) + this.viewBoxX;
     const viewBoxY = this.scalePixelValueToViewBoxScale(y) + this.viewBoxY;
 
@@ -341,8 +363,8 @@ export class HomeComponent implements OnInit {
     const newWidth = this.viewBoxWidth / this.scale;
     const newHeight = this.viewBoxHeight / this.scale;
 
-    this.viewBoxX = - newWidth / 2;
-    this.viewBoxY = - newHeight / 2;
+    this.viewBoxX = -newWidth / 2;
+    this.viewBoxY = -newHeight / 2;
 
     this.updateBackground();
   }
@@ -352,15 +374,22 @@ export class HomeComponent implements OnInit {
     const pointSize = Math.max(1, Math.round(this.basePointSize * this.scale));
 
     const bgEl = this.bg.nativeElement;
-    const bgX = (spacing / 2) - (this.viewBoxX * this.scale);
-    const bgY = (spacing / 2) - (this.viewBoxY * this.scale);
+    const bgX = spacing / 2 - this.viewBoxX * this.scale;
+    const bgY = spacing / 2 - this.viewBoxY * this.scale;
 
     this.renderer.setStyle(bgEl, '--point-spacing', `${spacing}px`);
     this.renderer.setStyle(bgEl, '--point-size', `${pointSize}px`);
-    this.renderer.setStyle(bgEl, 'background-size', `${spacing}px ${spacing}px`);
+    this.renderer.setStyle(
+      bgEl,
+      'background-size',
+      `${spacing}px ${spacing}px`
+    );
     this.renderer.setStyle(bgEl, 'background-position', `${bgX}px ${bgY}px`);
-    this.renderer.setStyle(bgEl, 'background-image',
-      `radial-gradient(var(--point-color) ${pointSize}px, transparent calc(${pointSize}px + 1px))`);
+    this.renderer.setStyle(
+      bgEl,
+      'background-image',
+      `radial-gradient(var(--point-color) ${pointSize}px, transparent calc(${pointSize}px + 1px))`
+    );
   }
 
   private snapToGrid(value: number): number {
@@ -369,7 +398,6 @@ export class HomeComponent implements OnInit {
   }
 
   private addPointToPosition(event: MouseEvent): void {
-
     const svg = (event.target as HTMLElement).closest('svg') as SVGSVGElement;
     if (!svg) return;
 
@@ -378,27 +406,18 @@ export class HomeComponent implements OnInit {
     const snappedX = this.snapToGrid(p.x);
     const snappedY = this.snapToGrid(p.y);
 
-    const d: Point = {
-      id: `P${this.curveService
-        .getCurveById(this.curveService.getCurrentCurveId())
-        ?.getPoints().length
-        }`,
-      x: snappedX,
-      y: snappedY,
-      color: 'red',
-    };
-
     this.curveService
       .getCurveById(this.curveService.getCurrentCurveId())
-      ?.addPoint(d);
+      ?.addPointByCoordinates(snappedX, snappedY, 'red', this.curveService);
 
-    this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.updateCurve();
+    this.curveService.updateCurves();
     this.save();
   }
 
-  private svgPoint(event: MouseEvent, svg: SVGSVGElement): { x: number; y: number } {
+  private svgPoint(
+    event: MouseEvent,
+    svg: SVGSVGElement
+  ): { x: number; y: number } {
     const pt = svg.createSVGPoint();
     pt.x = event.clientX;
     pt.y = event.clientY;
