@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Curve } from '../models/curve.models';
 import { Point } from '../models/point.model';
+import { ToastService } from './toast.service';
 
 @Injectable({
   providedIn: 'root',
@@ -10,7 +11,7 @@ export class CurveService {
   private curves: Curve[] = [];
   private connectedPoints: Set<Point> = new Set();
 
-  constructor() {}
+  constructor(private toastService: ToastService) {}
 
   public disconnectPoints(point: Point): void {
     const curve = this.getCurveById(this.getCurveIdToPoint(point)!);
@@ -227,7 +228,11 @@ export class CurveService {
 
   public removeCurveById(id: number): void {
     if (this.curves.length <= 1) {
-      alert('At least one curve must exist.');
+      this.toastService.show(
+        'Es muss mindestens eine Kurve existieren.',
+        'warning',
+        3000
+      );
       return;
     }
     this.getCurveById(id)
@@ -247,6 +252,7 @@ export class CurveService {
       this.currentCurveId = this.curves.length - 1;
     }
     this.save();
+    this.toastService.show('Kurve wurde gelöscht', 'success', 3000);
   }
 
   public getCurves(): Curve[] {
