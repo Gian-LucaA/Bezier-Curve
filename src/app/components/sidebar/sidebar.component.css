@@ -61,7 +61,7 @@
     border: 1px solid var(--border-color);
     box-shadow: 0 6px 20px var(--shadow-color);
 
-    width: 260px;
+  width: 320px;
     position: fixed;
     top: 10px;
     left: 10px;
@@ -136,4 +136,10 @@
 
 .sidebar__scroll > *:first-child {
   margin-top: 0;
+}
+
+.header-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
 }

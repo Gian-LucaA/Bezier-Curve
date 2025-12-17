@@ -1,0 +1,27 @@
+<div *ngIf="open" class="help-backdrop" (click)="backdropClick($event)">
+  <div class="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="help-header">
+      <h2 id="help-title">So benutzt du den Bezier Curve Drawer</h2>
+      <button class="close-btn" (click)="close()" aria-label="Schließen">×</button>
+    </div>
+    <div class="help-content">
+      <p>
+        Der Bezier Curve Drawer kann Kuven mithilfe des Rekursiven DeCasteljau-Algorithmus zeichnen, Kurven bearbeiten und verscheiden kurven verbinden.<br/>
+        Hier die wichtigsten Aktionen im Überblick:
+      </p>
+      <ul style="list-style: none; padding-left: 10px; margin-left: 0;">
+        <li><strong>Punktmodus:</strong> Linksklick in die Zeichenfläche, um Punkte hinzuzufügen. Punkte per Drag & Drop verschieben, Rechtsklick auf Punkt zum Entfernen.</li>
+        <li><strong>Kurvenmodus:</strong> Kurven per Drag & Drop verschieben. Rechtsklick auf Kurve entfernt sie.</li>
+        <li><strong>Pan & Zoom:</strong> Scrollen mit dem Mausrad zum Zoomen. Rechtsklick + Ziehen auf der Zeichenfläche, um den screen zu verschieben. Über die Zoom-Buttons läst sich auch Zoomen, und die Verschibeung + Zoom zurücksetzten.</li>
+        <li><strong>Ansicht:</strong> „Kurve Anzeigen“ generiert die Bezier-Kurve. Punkte anzeigen toggelt Hilfspunkte und Visualisierungslinien.</li>
+        <li><strong>Visualisierung:</strong> Im Modus Visualisierung lässt sich die Konstruktion der Kurve visualisieren. Mit dem slider lässt sich der visualisierte Punkt auf der Kurve verschieben.</li>
+        <li><strong>Kurven verbinden:</strong> Verbundene Kurven erscheinen in „Connected Curves“ – wähle C1/C2-Übergänge oder trenne sie. Zum verbinden von Kurven können einzelne Punkte übereinander gezogen werden.</li>
+        <li><strong>Speichern:</strong> Deine Arbeit wird automatisch lokal gespeichert und beim Laden wiederhergestellt.</li>
+      </ul>
+      <p>Tipp: Alle Punkt-Positionen sind rasterbasiert – das sorgt für saubere Geometrie.</p>
+    </div>
+    <div class="help-footer">
+      <button (click)="close()">Verstanden</button>
+    </div>
+  </div>
+</div>

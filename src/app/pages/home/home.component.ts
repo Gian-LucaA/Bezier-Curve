@@ -18,6 +18,7 @@ import { CurveService } from '../../services/curve.service';
 import { ViewerSettingsComponent } from '../../components/viewer-settings/viewer-settings.component';
 import { SwitchComponent } from '../../components/input/switch/switch.component';
 import { ToastService } from '../../services/toast.service';
+import { HelpModalComponent } from '../../components/help-modal/help-modal.component';
 
 @Component({
   selector: 'app-home',
@@ -28,6 +29,7 @@ import { ToastService } from '../../services/toast.service';
     InputSliderComponent,
     ViewerSettingsComponent,
     SwitchComponent,
+    HelpModalComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
@@ -41,6 +43,7 @@ export class HomeComponent implements OnInit {
   viewBoxHeight = window.innerHeight;
   scale = 1;
   showControlLinesAndPoints = true;
+  showHelpModal = false;
 
   private baseSpacing = 20;
   private basePointSize = 2;
@@ -76,6 +79,15 @@ export class HomeComponent implements OnInit {
     this.setScale(1);
     this.curveService.load();
     this.save();
+
+    try {
+      const seen = localStorage.getItem('cuv_seen_help');
+      if (!seen) {
+        this.showHelpModal = true;
+        localStorage.setItem('cuv_seen_help', '1');
+      }
+    } catch {
+    }
   }
 
   @HostListener('window:resize')
