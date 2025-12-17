@@ -15,7 +15,9 @@
           <ng-container *ngFor="let tab of curveService.getCurves(); let ti = index">
             <button [class.unselected]="tab.getId() !== curveService.getCurrentCurveId()"
               [class.selected]="tab.getId() === curveService.getCurrentCurveId()"
-              (click)="curveService.setCurrentCurveId(tab.getId()!)" [style.background-color]="tab.color">
+              (click)="curveService.setCurrentCurveId(tab.getId()!)" 
+              [style.--curve-color]="tab.color"
+              class="curve-tab">
               Kurve {{ tab.getId() }}
             </button>
           </ng-container>

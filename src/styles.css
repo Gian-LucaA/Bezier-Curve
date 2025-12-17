@@ -17,7 +17,7 @@ body {
 
 button {
     border: none;
-    background: var(--primary-color);
+    background: linear-gradient(135deg, #2980b9, #3498db);
     color: white;
     padding: 8px 14px;
     border-radius: 10px;
@@ -44,14 +44,14 @@ button:disabled:hover {
 }
 
 button:hover {
-    background: #4ea3df;
+    background: linear-gradient(135deg, #3498db, #5dade2);
     filter: brightness(1.04);
     transform: none;
     box-shadow: 0 0 0 var(--shadow-color);
 }
 
 button.danger {
-    background-color: #d83a3a;
+    background: linear-gradient(135deg, #c62828, #e53935);
 }
 
 .settings-section {
