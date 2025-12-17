@@ -395,6 +395,8 @@ export class HomeComponent implements OnInit {
     this.viewBoxY = mouseViewBoxY - this.scalePixelValueToViewBoxScale(this.lastMouseY);
 
     this.updateBackground();
+
+    // test
   }
 
   private updateBackground(): void {
