@@ -54,3 +54,39 @@ button.danger {
     background-color: #d83a3a;
 }
 
+.settings-section {
+    margin-top: 12px;
+}
+
+.settings-section:not(:first-child) {
+    border-top: 1px solid var(--border-color);
+    padding-top: 12px;
+}
+
+.section-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #555;
+    margin: -10px 0 5px 0;
+    padding: 4px 2px 4px;
+}
+
+.settings-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+}
+
+.row-label {
+    color: var(--text-color);
+    opacity: 0.9;
+}
+
+.button-group {
+    display: flex;
+    gap: 8px;
+}
+

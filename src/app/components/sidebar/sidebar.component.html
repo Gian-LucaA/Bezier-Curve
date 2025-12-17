@@ -1,7 +1,12 @@
 <div class="sidebar-card">
   <div class="sidebar">
-    <div class="sidebar__header">
-      <h2>Punkte der Kurve {{ curveService.getCurrentCurveId()}}</h2>
+    <div class="sidebar__header settings-section">
+      <div class="header-grid">
+        <h2>Kurven</h2>
+        <div class="button-group">
+          <button (click)="helpClick.emit()">Hilfe</button>
+        </div>
+      </div>
     </div>
 
     <div class="sidebar__scroll">
@@ -20,8 +25,8 @@
         </div>
       </div>
 
-      <div>
-        Punkte
+      <div class="settings-section">
+        <div class="section-title">Punkte</div>
         <ng-container
           *ngFor="let p of curveService.getCurves()[curveService.getCurrentCurveId()].getPoints(); let i = index">
           <app-point-edit [point]="p" (pointChange)="onPointChange($event, i)"
@@ -30,7 +35,7 @@
       </div>
     </div>
 
-    <button class="remove-button" (click)="curveService.removeCurveById(curveService.getCurrentCurveId())"
+    <button class="remove-button" style="justify-content: flex-end;" (click)="curveService.removeCurveById(curveService.getCurrentCurveId())"
       [disabled]="curveService.getCurvesLength() === 1">
       Kurve entfernen
     </button>

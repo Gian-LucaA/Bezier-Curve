@@ -14,6 +14,7 @@ import { CurveService } from '../../services/curve.service';
 })
 export class SidebarComponent {
   @Output() pointsChange = new EventEmitter<Point[]>();
+  @Output() helpClick = new EventEmitter<void>();
 
   constructor(protected curveService: CurveService) {}
 
