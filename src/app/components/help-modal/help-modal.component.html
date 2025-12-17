@@ -6,19 +6,30 @@
     </div>
     <div class="help-content">
       <p>
-        Der Bezier Curve Drawer kann Kuven mithilfe des Rekursiven DeCasteljau-Algorithmus zeichnen, Kurven bearbeiten und verscheiden kurven verbinden.<br/>
+        Der Bezier Curve Drawer kann Kurven mithilfe des rekursiven De-Casteljau-Algorithmus zeichnen, Kurven bearbeiten
+        und verschiedene Kurven verbinden.<br />
         Hier die wichtigsten Aktionen im Überblick:
       </p>
       <ul style="list-style: none; padding-left: 10px; margin-left: 0;">
-        <li><strong>Punktmodus:</strong> Linksklick in die Zeichenfläche, um Punkte hinzuzufügen. Punkte per Drag & Drop verschieben, Rechtsklick auf Punkt zum Entfernen.</li>
-        <li><strong>Kurvenmodus:</strong> Kurven per Drag & Drop verschieben. Rechtsklick auf Kurve entfernt sie.</li>
-        <li><strong>Pan & Zoom:</strong> Scrollen mit dem Mausrad zum Zoomen. Rechtsklick + Ziehen auf der Zeichenfläche, um den screen zu verschieben. Über die Zoom-Buttons läst sich auch Zoomen, und die Verschibeung + Zoom zurücksetzten.</li>
-        <li><strong>Ansicht:</strong> „Kurve Anzeigen“ generiert die Bezier-Kurve. Punkte anzeigen toggelt Hilfspunkte und Visualisierungslinien.</li>
-        <li><strong>Visualisierung:</strong> Im Modus Visualisierung lässt sich die Konstruktion der Kurve visualisieren. Mit dem slider lässt sich der visualisierte Punkt auf der Kurve verschieben.</li>
-        <li><strong>Kurven verbinden:</strong> Verbundene Kurven erscheinen in „Connected Curves“ – wähle C1/C2-Übergänge oder trenne sie. Zum verbinden von Kurven können einzelne Punkte übereinander gezogen werden.</li>
-        <li><strong>Speichern:</strong> Deine Arbeit wird automatisch lokal gespeichert und beim Laden wiederhergestellt.</li>
+        <li><strong>Punktmodus:</strong> Linksklick in die Zeichenfläche, um Punkte hinzuzufügen; Punkte per Drag & Drop
+          verschieben; Rechtsklick auf einen Punkt zum Entfernen.</li>
+        <li><strong>Kurvenmodus:</strong> Kurven per Drag & Drop verschieben. Rechtsklick auf eine Kurve entfernt sie.
+        </li>
+        <li><strong>Pan & Zoom:</strong> Scrollen mit dem Mausrad zum Zoomen. Rechtsklick + Ziehen auf der
+          Zeichenfläche, um den Canvas zu verschieben. Über die Zoom-Buttons lässt sich außerdem heraus- und
+          hineinzoomen
+          sowie Verschiebung und Zoom zurücksetzen.</li>
+        <li><strong>Ansicht:</strong> „Kurve anzeigen“ generiert die Bezier-Kurve. „Punkte anzeigen“ blendet Hilfspunkte
+          und Visualisierungslinien ein bzw. aus.</li>
+        <li><strong>Visualisierung:</strong> Im Modus „Visualisierung“ lässt sich die Konstruktion der Kurve
+          darstellen. Mit dem Slider kann der visualisierte Punkt auf der Kurve verschoben werden.</li>
+        <li><strong>Kurven verbinden:</strong> Verbundene Kurven erscheinen in „Connected Curves“, wähle
+          C1-/C2-Übergänge oder trenne sie. Zum Verbinden von Kurven können einzelne Punkte übereinander gezogen werden.
+        </li>
+        <li><strong>Speichern:</strong> Deine Arbeit wird automatisch lokal gespeichert und beim Laden
+          wiederhergestellt.</li>
       </ul>
-      <p>Tipp: Alle Punkt-Positionen sind rasterbasiert – das sorgt für saubere Geometrie.</p>
+      <p>Tipp: Alle Punktpositionen sind rasterbasiert – das sorgt für saubere Geometrie.</p>
     </div>
     <div class="help-footer">
       <button (click)="close()">Verstanden</button>

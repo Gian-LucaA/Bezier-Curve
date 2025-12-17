@@ -88,8 +88,7 @@ export class HomeComponent implements OnInit {
         this.showHelpModal = true;
         localStorage.setItem('cuv_seen_help', '1');
       }
-    } catch {
-    }
+    } catch {}
   }
 
   @HostListener('window:resize')
@@ -238,12 +237,14 @@ export class HomeComponent implements OnInit {
     this.curveService
       .getCurveById(this.curveService.getCurrentCurveId())
       ?.generateVisualization();
+    this.toastService.show('Visualisierung wurde generiert', 'success', 5000);
   }
 
   onShowCurve(): void {
     this.curveService
       .getCurveById(this.curveService.getCurrentCurveId())
       ?.generateCurve(5);
+    this.toastService.show('Bezier-Kurve wurde generiert', 'success', 5000);
     this.save();
   }
 
@@ -255,6 +256,7 @@ export class HomeComponent implements OnInit {
       .getCurveById(this.curveService.getCurrentCurveId())
       ?.clear();
     if (typeof this.save === 'function') {
+      this.toastService.show('Alle Punkte wurden gelöscht', 'success', 5000);
       this.save();
     }
   }
@@ -391,12 +393,12 @@ export class HomeComponent implements OnInit {
 
     this.scale = clamped;
 
-    this.viewBoxX = mouseViewBoxX - this.scalePixelValueToViewBoxScale(this.lastMouseX);
-    this.viewBoxY = mouseViewBoxY - this.scalePixelValueToViewBoxScale(this.lastMouseY);
+    this.viewBoxX =
+      mouseViewBoxX - this.scalePixelValueToViewBoxScale(this.lastMouseX);
+    this.viewBoxY =
+      mouseViewBoxY - this.scalePixelValueToViewBoxScale(this.lastMouseY);
 
     this.updateBackground();
-
-    // test
   }
 
   private updateBackground(): void {
