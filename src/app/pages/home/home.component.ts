@@ -17,6 +17,7 @@ import { ModeOption, modeOptions } from '../../models/modeOption.model';
 import { CurveService } from '../../services/curve.service';
 import { ViewerSettingsComponent } from '../../components/viewer-settings/viewer-settings.component';
 import { SwitchComponent } from '../../components/input/switch/switch.component';
+import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-home',
@@ -57,7 +58,8 @@ export class HomeComponent implements OnInit {
 
   constructor(
     private renderer: Renderer2,
-    protected curveService: CurveService
+    protected curveService: CurveService,
+    private toastService: ToastService
   ) {
     window.addEventListener(
       'wheel',
@@ -321,9 +323,6 @@ export class HomeComponent implements OnInit {
   }
 
   private removePoint(point: Point): void {
-    // this.curveService
-    //   .getCurveById(this.curveService.getCurrentCurveId())
-    //   ?.removePoint(point);
     this.curveService.removePoint(point, this.curveService.getCurrentCurveId());
     this.curveService.updateCurves();
     this.save();
@@ -414,9 +413,14 @@ export class HomeComponent implements OnInit {
     const snappedX = this.snapToGrid(p.x);
     const snappedY = this.snapToGrid(p.y);
 
-    this.curveService
-      .getCurveById(this.curveService.getCurrentCurveId())
-      ?.addPointByCoordinates(snappedX, snappedY, 'red', this.curveService);
+    try {
+      this.curveService
+        .getCurveById(this.curveService.getCurrentCurveId())
+        ?.addPointByCoordinates(snappedX, snappedY, 'red', this.curveService);
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : String(e);
+      this.toastService.show(message, 'error', 5000);
+    }
 
     this.curveService.updateCurves();
     this.save();

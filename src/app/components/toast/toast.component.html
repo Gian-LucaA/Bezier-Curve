@@ -1,0 +1,10 @@
+<div class="toast" [class.show]="visible" [class]="type">
+
+    <span class="message">
+        {{ message }}
+    </span>
+
+    <button class="close" (click)="close()" aria-label="Close">
+        ✕
+    </button>
+</div>
