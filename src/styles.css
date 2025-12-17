@@ -59,8 +59,19 @@ button.danger {
 }
 
 .settings-section:not(:first-child) {
-    border-top: 1px solid var(--border-color);
+    position: relative;
     padding-top: 12px;
+}
+
+.settings-section:not(:first-child)::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    right: -5px;
+    top: 0;
+    height: 1px;
+    background: var(--border-color);
+    pointer-events: none;
 }
 
 .section-title {
