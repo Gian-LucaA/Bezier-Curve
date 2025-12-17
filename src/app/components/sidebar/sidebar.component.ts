@@ -21,11 +21,19 @@ export class SidebarComponent {
     this.curveService
       .getCurves()
       [this.curveService.getCurrentCurveId()].setPoint(index, $event);
-    
+
     this.pointsChange.emit(
       this.curveService
         .getCurves()
         [this.curveService.getCurrentCurveId()].getPoints()
     );
+  }
+
+  onPointDelete($event: Point): void {
+    this.curveService
+      .getCurves()
+      [this.curveService.getCurrentCurveId()].removePoint($event);
+    this.curveService.updateCurves();
+    this.curveService.save();
   }
 }

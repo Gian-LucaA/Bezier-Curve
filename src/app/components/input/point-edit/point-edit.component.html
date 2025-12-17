@@ -9,4 +9,7 @@
     @if(valueChanged){
     <button (click)="onChange()">Change</button>
     }
+    @else{
+    <button class="delete" (click)="onDelete()">Delete</button>
+    }
 </div>

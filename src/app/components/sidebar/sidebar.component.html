@@ -24,7 +24,8 @@
         Punkte
         <ng-container
           *ngFor="let p of curveService.getCurves()[curveService.getCurrentCurveId()].getPoints(); let i = index">
-          <app-point-edit [point]="p" (pointChange)="onPointChange($event, i)"></app-point-edit>
+          <app-point-edit [point]="p" (pointChange)="onPointChange($event, i)"
+            (pointDelete)="onPointDelete($event)"></app-point-edit>
         </ng-container>
       </div>
     </div>

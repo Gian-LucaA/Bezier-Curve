@@ -15,6 +15,7 @@ export class PointEditComponent {
   valueChanged: boolean = false;
 
   @Output() pointChange = new EventEmitter<Point>();
+  @Output() pointDelete = new EventEmitter<Point>();
 
   onChange() {
     if (!this.point || !this.pointChanged) {
@@ -23,6 +24,10 @@ export class PointEditComponent {
     this.point = { ...this.pointChanged };
     this.pointChange.emit(this.point);
     this.valueChanged = false;
+  }
+
+  onDelete() {
+    this.pointDelete.emit(this.point);
   }
 
   onValueChangeX(newX: number) {
