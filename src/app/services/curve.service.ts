@@ -160,6 +160,7 @@ export class CurveService {
   }
 
   public updateCurves(): void {
+    this.updatePointHighlighting();
     this.curves.forEach((curve) => {
       curve.updateCurve();
     });
@@ -213,6 +214,7 @@ export class CurveService {
     if (this.curves.length === 0) {
       this.addCurve();
     }
+    this.updatePointHighlighting();
   }
 
   public addCurve(): Curve {
@@ -251,6 +253,7 @@ export class CurveService {
     if (this.currentCurveId >= this.curves.length) {
       this.currentCurveId = this.curves.length - 1;
     }
+    this.updatePointHighlighting();
     this.save();
     this.toastService.show('Kurve wurde gelöscht', 'success', 3000);
   }
@@ -262,19 +265,9 @@ export class CurveService {
   public setCurrentCurveId(id: number): void {
     const newCurrentCuvre = this.getCurveById(id);
     if (!newCurrentCuvre) return;
-
-    this.getCurveById(this.currentCurveId)
-      ?.getPoints()
-      .forEach((point) => {
-        point.color = 'lightgrey';
-      });
-
-    newCurrentCuvre.getPoints().forEach((point) => {
-      point.color = 'red';
-    });
-
-    newCurrentCuvre.clearVisualization();
     this.currentCurveId = id;
+    this.updatePointHighlighting();
+    newCurrentCuvre.clearVisualization();
   }
 
   public getCurrentCurveId(): number {
@@ -320,5 +313,14 @@ export class CurveService {
 
   private getPointDistance(p1: Point, p2: Point): number {
     return Math.sqrt(Math.pow(p1.x - p2.x, 2) + Math.pow(p1.y - p2.y, 2));
+  }
+
+  private updatePointHighlighting(): void {
+    this.curves.forEach((curve) => {
+      const isActive = curve.getId() === this.currentCurveId;
+      curve.getPoints().forEach((point) => {
+        point.color = isActive ? 'red' : 'lightgrey';
+      });
+    });
   }
 }
