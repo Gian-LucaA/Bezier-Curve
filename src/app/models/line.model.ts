@@ -5,4 +5,5 @@ export interface Line {
   y2: number;
   length: number;
   color: string;
+  stroke_dasharray: string;
 }

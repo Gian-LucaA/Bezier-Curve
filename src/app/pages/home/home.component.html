@@ -3,7 +3,7 @@
         @for (curve of curveService.getCurves(); track curve.getId()) {
         <line *ngFor="let l of curve.getLines()" [style.cursor]="mode == 'curve' ? 'pointer': 'default'"
             [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2" [attr.y2]="l.y2" [attr.stroke]="l.color" stroke-width="2"
-            stroke-dasharray="8" />
+            [attr.stroke-dasharray]="l.stroke_dasharray" />
 
         <!-- Unsichtbar, für größere clickable Fläche. -->
         @if(showControlLinesAndPoints){
@@ -13,7 +13,7 @@
             style="pointer-events: stroke;" />
 
         <line *ngFor="let l of curve.getVisualizationLines()" [attr.x1]="l.x1" [attr.y1]="l.y1" [attr.x2]="l.x2"
-            [attr.y2]="l.y2" [attr.stroke]="l.color" stroke-width="2" stroke-dasharray="2" />
+            [attr.y2]="l.y2" [attr.stroke]="l.color" stroke-width="2" [attr.stroke-dasharray]="l.stroke_dasharray" />
 
         <g *ngFor="let p of curve.getVisualizationPoints()" [style.cursor]="'default'">
             <circle [attr.cx]="p.x" [attr.cy]="p.y" [attr.fill]="p.color" r="4"></circle>

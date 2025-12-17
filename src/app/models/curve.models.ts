@@ -76,6 +76,7 @@ export class Curve {
         y2: p2.y,
         length: Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2),
         color: 'black',
+        stroke_dasharray: '8',
       });
     }
 
@@ -109,6 +110,7 @@ export class Curve {
           y2: p2.y,
           length: Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2),
           color: this.colorFromDepth(i),
+          stroke_dasharray: '2',
         });
       }
     }
@@ -181,6 +183,7 @@ export class Curve {
         y2: points[points.length - 1].y,
         length: len,
         color: this.color,
+        stroke_dasharray: '0',
       });
       return;
     }
