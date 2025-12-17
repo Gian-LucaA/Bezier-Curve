@@ -51,30 +51,25 @@
 }
 
 .selected {
-  background:#0062a3;
+  background: #0062a3;
 }
 
 .sidebar-card {
     background-color: var(--background-color-secondary);
     color: var(--text-color);
-
     border: 1px solid var(--border-color);
     box-shadow: 0 6px 20px var(--shadow-color);
-
-  width: 320px;
+    width: 320px;
     position: fixed;
     top: 10px;
     left: 10px;
     bottom: 10px;
     border-radius: 30px;
-
     padding: 26px 22px;
     overflow-y: auto;
-
     display: flex;
     flex-direction: column;
     gap: 16px;
-
     backdrop-filter: blur(6px);
 }
 

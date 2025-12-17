@@ -1,8 +1,6 @@
 import {
   Component,
-  effect,
   ElementRef,
-  Host,
   HostListener,
   OnInit,
   Renderer2,
