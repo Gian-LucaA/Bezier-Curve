@@ -50,3 +50,7 @@ button:hover {
     box-shadow: 0 0 0 var(--shadow-color);
 }
 
+button.danger {
+    background-color: #d83a3a;
+}
+

@@ -263,6 +263,14 @@ export class Curve {
         },
         ...this.points,
       ];
+    } else if (
+      curveService
+        .getConnectedPointsByCurveId(this.id)
+        .includes(this.getLastPoint()!)
+    ) {
+      alert(
+        'Cannot add a point, because both ends are connected to other curves.'
+      );
     } else {
       this.points.push({
         x: x,

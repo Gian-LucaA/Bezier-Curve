@@ -45,10 +45,10 @@
     </div>
     <br>
     <div>
-        Curve Options:
-        <button (click)="onClearPoints()"
-            [disabled]="curveService.getCurves()[curveService.getCurrentCurveId()]!.getPoints()!.length === 0">Clear
-            Curve</button>
+        Kurven Optionen:
+        <button class="danger" (click)="onClearPoints()"
+            [disabled]="curveService.getCurves()[curveService.getCurrentCurveId()]!.getPoints()!.length === 0">Punkte
+            entfernen</button>
     </div>
     <br>
     <div class="zoom-controls">
@@ -60,9 +60,9 @@
         </div>
     </div>
     <div>
-        Show Bezier Curve:
-        <button (click)="onShowCurve()">Show Curve</button> <br>
-        Show Points:
+        Bezier Kurve anzeigen:
+        <button (click)="onShowCurve()">Kurve anzeigen</button> <br>
+        Punkte anzeigen:
         <app-switch [(value)]="showControlLinesAndPoints"></app-switch>
     </div>
     <div>
@@ -71,14 +71,14 @@
         <app-input-slider label="t" [min]="0" [max]="1" [step]="0.01"
             [value]="curveService.getCurves()[curveService.getCurrentCurveId()].getVisualizationT()"
             (valueChange)="curveService.getCurves()[curveService.getCurrentCurveId()].setVisualizationT($event)"></app-input-slider>
-        <button (click)="showVisualization()">Show Dot Visualisation</button>
+        <button (click)="showVisualization()">Punkt Visualisierung anzeigen</button>
         <br>
         }
     </div>
 
     <div>
         @if(curveService.getConnectedCurvesByCurveId(curveService.getCurrentCurveId()).size > 0){
-        <p>Connected Curves:</p>
+        <p>verbundene Kurven:</p>
         }
         <div class="connected-curve-overview">
             @for (connectionPair of curveService
@@ -87,8 +87,7 @@
             Curve ID: {{ connectionPair.value.getId() }} | {{ connectionPair.key.id }} <button
                 (click)="curveService.setTransitionC1(connectionPair.key)">C1</button>
             <button (click)="curveService.setTransitionC2(connectionPair.key)">C2</button>
-            <button class="disconnect"
-                (click)="curveService.disconnectPoints(connectionPair.key)">Disconnect</button><br>
+            <button class="danger" (click)="curveService.disconnectPoints(connectionPair.key)">Trennen</button><br>
             }
         </div>
     </div>
