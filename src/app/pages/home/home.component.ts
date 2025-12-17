@@ -53,6 +53,8 @@ export class HomeComponent implements OnInit {
   private panStartY = 0;
   private panStartViewBoxX = 0;
   private panStartViewBoxY = 0;
+  private lastMouseX = 0;
+  private lastMouseY = 0;
 
   title = 'Bezier Curve Drawer';
 
@@ -98,6 +100,9 @@ export class HomeComponent implements OnInit {
 
   @HostListener('document:mousemove', ['$event'])
   onDocumentMouseMove(event: MouseEvent) {
+    this.lastMouseX = event.clientX;
+    this.lastMouseY = event.clientY;
+
     if (this.isPanning) {
       const dx = event.clientX - this.panStartX;
       const dy = event.clientY - this.panStartY;
@@ -200,7 +205,7 @@ export class HomeComponent implements OnInit {
     const delta = -event.deltaY * 0.001;
     const newScale = this.scale * (1 + delta);
 
-    this.setScale(newScale, viewBoxX, viewBoxY);
+    this.setScale(newScale);
   }
 
   onResetClick(event: MouseEvent) {
@@ -255,10 +260,14 @@ export class HomeComponent implements OnInit {
   }
 
   onZoomInClick(): void {
+    this.lastMouseX = window.innerWidth / 2;
+    this.lastMouseY = window.innerHeight / 2;
     this.setScale(this.scale - 0.1);
   }
 
   onZoomOutClick(): void {
+    this.lastMouseX = window.innerWidth / 2;
+    this.lastMouseY = window.innerHeight / 2;
     this.setScale(this.scale + 0.1);
   }
 
@@ -374,16 +383,16 @@ export class HomeComponent implements OnInit {
     return scaleValue * (this.viewBoxWidth / window.innerWidth / this.scale);
   }
 
-  private setScale(scale: number, centerX = 0, centerY = 0): void {
+  private setScale(scale: number): void {
     const clamped = Math.max(0.1, Math.min(scale, 10));
+
+    const { viewBoxX: mouseViewBoxX, viewBoxY: mouseViewBoxY } =
+      this.convertPixelToViewBoxCoordinates(this.lastMouseX, this.lastMouseY);
 
     this.scale = clamped;
 
-    const newWidth = this.viewBoxWidth / this.scale;
-    const newHeight = this.viewBoxHeight / this.scale;
-
-    this.viewBoxX = -newWidth / 2;
-    this.viewBoxY = -newHeight / 2;
+    this.viewBoxX = mouseViewBoxX - this.scalePixelValueToViewBoxScale(this.lastMouseX);
+    this.viewBoxY = mouseViewBoxY - this.scalePixelValueToViewBoxScale(this.lastMouseY);
 
     this.updateBackground();
   }
