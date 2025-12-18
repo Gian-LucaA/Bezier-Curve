@@ -11,12 +11,18 @@ import { CommonModule } from '@angular/common';
 import { ModeSwitcherComponent } from '../../components/input/mode-switcher/mode-switcher.component';
 import { InputSliderComponent } from '../../components/input/input-slider/input-slider.component';
 import { Point } from '../../models/point.model';
-import { ModeOption, modeOptions } from '../../models/modeOption.model';
+import {
+  curveModeOptions,
+  ModeOption,
+  modeOptions,
+} from '../../models/modeOption.model';
 import { CurveService } from '../../services/curve.service';
 import { ViewerSettingsComponent } from '../../components/viewer-settings/viewer-settings.component';
 import { SwitchComponent } from '../../components/input/switch/switch.component';
 import { ToastService } from '../../services/toast.service';
 import { HelpModalComponent } from '../../components/help-modal/help-modal.component';
+import { StaticTextInputComponent } from '../../components/input/static-text-input/static-text-input.component';
+import { CurveModeTitlePipe } from '../../pipes/curve-mode-title.pipe';
 
 @Component({
   selector: 'app-home',
@@ -28,6 +34,8 @@ import { HelpModalComponent } from '../../components/help-modal/help-modal.compo
     ViewerSettingsComponent,
     SwitchComponent,
     HelpModalComponent,
+    StaticTextInputComponent,
+    CurveModeTitlePipe,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
@@ -58,6 +66,8 @@ export class HomeComponent implements OnInit {
 
   modes: ModeOption[] = modeOptions;
   mode: string = modeOptions[0].id;
+
+  curveModes: ModeOption[] = curveModeOptions;
 
   constructor(
     private renderer: Renderer2,
@@ -205,6 +215,14 @@ export class HomeComponent implements OnInit {
     this.setScale(newScale);
   }
 
+  onTerminationNumberChange($event: number) {
+    this.curveService
+      .getCurveById(this.curveService.getCurrentCurveId())!
+      .setTerminationNumber($event);
+    this.curveService.updateCurves();
+    this.save();
+  }
+
   onResetClick(event: MouseEvent) {
     event.preventDefault();
     this.resetView();
@@ -227,6 +245,13 @@ export class HomeComponent implements OnInit {
     }
   }
 
+  onCurveModeChange($event: string) {
+    this.curveService.getCurveById(
+      this.curveService.getCurrentCurveId()
+    )!.curveMode = $event;
+    this.curveService.updateCurves();
+  }
+
   save() {
     this.curveService.save();
   }
@@ -241,7 +266,7 @@ export class HomeComponent implements OnInit {
   onShowCurve(): void {
     this.curveService
       .getCurveById(this.curveService.getCurrentCurveId())
-      ?.generateCurve(5);
+      ?.generateCurve();
     this.toastService.show('Bezier-Kurve wurde generiert', 'success', 5000);
     this.save();
   }

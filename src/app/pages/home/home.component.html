@@ -49,6 +49,20 @@
 
     <div class="settings-section">
         <div class="section-title">Kurve</div>
+        <div class="settings-row" style="justify-content: center;">
+            <app-mode-switcher [modes]="curveModes"
+                [selected]="this.curveService.getCurveById(curveService.getCurrentCurveId())!.curveMode"
+                (modeChange)="onCurveModeChange($event)"></app-mode-switcher>
+        </div>
+        <div class="settings-row" style="justify-content: center;">
+            <span class="row-label">{{ this.curveService.getCurveById(curveService.getCurrentCurveId())!.curveMode |
+                curveModeTitle: curveModes }}</span>
+            <div class="button-group">
+                <app-static-text-input class="app-static-text-input" type="number"
+                    [value]="this.curveService.getCurveById(curveService.getCurrentCurveId())!.terminationNumber"
+                    (valueChange)="onTerminationNumberChange($event)"></app-static-text-input>
+            </div>
+        </div>
         <div class="settings-row">
             <span class="row-label">Bezier-Kurve</span>
             <div class="button-group">

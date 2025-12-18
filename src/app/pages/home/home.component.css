@@ -36,6 +36,10 @@
     justify-content: space-between;
 }
 
+.settings-row > .row-label {
+    flex: 1 1 auto;
+}
+
 .settings-row > .button-group {
     display: flex;
     gap: 8px;
@@ -47,9 +51,24 @@
     flex: 1 1 0;
 }
 
+.settings-row > .button-group > .app-static-text-input {
+    flex: 1 1 0;
+    text-align: center;
+}
+
 .sidebar-card button {
     width: 120px;
     border-radius: 10px;
+}
+
+.app-static-text-input {
+    width: 120px;
+    border-radius: 10px;
+    height: 36px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .zoom-controls {

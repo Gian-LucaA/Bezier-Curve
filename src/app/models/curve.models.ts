@@ -1,5 +1,6 @@
 import { CurveService } from '../services/curve.service';
 import { Line } from './line.model';
+import { curveModeOptions } from './modeOption.model';
 import { Point } from './point.model';
 
 export class Curve {
@@ -15,9 +16,20 @@ export class Curve {
 
   public color: string = this.colorFromId(this.id);
 
+  public curveMode: string = curveModeOptions[0].id;
+  public terminationNumber: number = 5;
+
   constructor(id: number) {
     this.id = id;
     this.color = this.colorFromId(id);
+  }
+
+  public setTerminationNumber(terminationNumber: number): void {
+    if (curveModeOptions[1].id === this.curveMode && terminationNumber > 10) {
+      this.terminationNumber = 10;
+    } else {
+      this.terminationNumber = terminationNumber;
+    }
   }
 
   private colorFromId(id: number): string {
@@ -62,7 +74,7 @@ export class Curve {
     return this.points[0];
   }
 
-  public generateCurve(maxLineLength: number): void {
+  public generateCurve(): void {
     this.lines = [];
 
     for (let i = 0; i < this.points.length - 1; i++) {
@@ -80,16 +92,20 @@ export class Curve {
       });
     }
 
-    this.recursiveDeCasteljau(this.points, maxLineLength);
+    this.recursiveDeCasteljau(this.points, this.terminationNumber);
   }
 
   public generateVisualization(): void {
+    if (this.curveMode != curveModeOptions[0].id) {
+      this.curveMode = curveModeOptions[0].id;
+      this.updateCurve();
+    }
     if (this.points.length < 2) {
       this.clearVisualization();
       return;
     }
     if (this.lines.length <= 0) {
-      this.generateCurve(5);
+      this.generateCurve();
     }
     this.visualizationPoints = [];
     this.visualizationLines = [];
@@ -127,7 +143,7 @@ export class Curve {
 
   public updateCurve() {
     if (this.lines.length > 0) {
-      this.generateCurve(5);
+      this.generateCurve();
     }
     if (this.visualizationPoints.length > 0) {
       this.generateVisualization();
@@ -169,24 +185,51 @@ export class Curve {
     this.visualizationPoints = depthPoints;
   }
 
-  private recursiveDeCasteljau(points: Point[], maxLineLength: number): void {
+  private recursiveDeCasteljau(
+    points: Point[],
+    terminationNumber: number
+  ): void {
     const len = Math.sqrt(
       (points[points.length - 1].x - points[0].x) ** 2 +
         (points[points.length - 1].y - points[0].y) ** 2
     );
 
-    if (len <= maxLineLength || points.length <= 2) {
-      this.lines.push({
-        x1: points[0].x,
-        y1: points[0].y,
-        x2: points[points.length - 1].x,
-        y2: points[points.length - 1].y,
-        length: len,
-        color: this.color,
-        stroke_dasharray: '0',
-      });
-      return;
+    // Abbruchkriterum
+    switch (this.curveMode) {
+      case curveModeOptions[0].id: // length
+        if (len <= terminationNumber || points.length <= 2) {
+          this.lines.push({
+            x1: points[0].x,
+            y1: points[0].y,
+            x2: points[points.length - 1].x,
+            y2: points[points.length - 1].y,
+            length: len,
+            color: this.color,
+            stroke_dasharray: '0',
+          });
+          return;
+        }
+        break;
+      case curveModeOptions[1].id: // depth
+        if (terminationNumber == 0) {
+          this.lines.push({
+            x1: points[0].x,
+            y1: points[0].y,
+            x2: points[points.length - 1].x,
+            y2: points[points.length - 1].y,
+            length: len,
+            color: this.color,
+            stroke_dasharray: '0',
+          });
+          return;
+        }
+        break;
+      default:
+        //TODO
+        break;
     }
+
+    // Punkte berechnen
     let depthPoints: Point[][] = [];
     depthPoints.push(points);
     do {
@@ -206,10 +249,22 @@ export class Curve {
       depthPoints.push(currentLevelPoints);
     } while (depthPoints[depthPoints.length - 1].length > 1);
 
-    // recursive calls
+    // rekursive Aufrufe
     const { left, right } = this.subdividePoints(depthPoints);
-    this.recursiveDeCasteljau(left, maxLineLength);
-    this.recursiveDeCasteljau(right, maxLineLength);
+
+    switch (this.curveMode) {
+      case curveModeOptions[0].id: // length
+        this.recursiveDeCasteljau(left, terminationNumber);
+        this.recursiveDeCasteljau(right, terminationNumber);
+        break;
+      case curveModeOptions[1].id: // depth
+        this.recursiveDeCasteljau(left, terminationNumber - 1);
+        this.recursiveDeCasteljau(right, terminationNumber - 1);
+        break;
+      default:
+        //TODO
+        break;
+    }
   }
 
   private subdividePoints(points: Point[][]): {
