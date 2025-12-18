@@ -1,15 +1,28 @@
 .dot-entry {
-    display: flex;
-    flex-direction: row;
+    display: grid;
+    grid-template-columns: 30px 20px 70px 20px 70px auto;
     align-items: center;
+    column-gap: 4px;
     width: 100%;
+    margin-bottom: 7px;
+}
+
+.dot-entry > p {
+    margin: 0;
 }
 
 .pos-input {
-    width: 60px;
-    margin: 0 5px 0 5px;
+    width: 70px;
+}
+
+.dot-entry button {
+    justify-self: end;
 }
 
 .dot-entry button.danger {
-    margin-left: auto;
+    justify-self: end;
+}
+
+.dot-entry button.change {
+    justify-self: end;
 }
