@@ -5,6 +5,7 @@
         <h2>Kurven</h2>
         <div class="button-group">
           <button (click)="helpClick.emit()">Hilfe</button>
+          <button (click)="onImprintClick()">Impressum</button>
         </div>
       </div>
     </div>
@@ -15,8 +16,7 @@
           <ng-container *ngFor="let tab of curveService.getCurves(); let ti = index">
             <button [class.unselected]="tab.getId() !== curveService.getCurrentCurveId()"
               [class.selected]="tab.getId() === curveService.getCurrentCurveId()"
-              (click)="curveService.setCurrentCurveId(tab.getId()!)" 
-              [style.--curve-color]="tab.color"
+              (click)="curveService.setCurrentCurveId(tab.getId()!)" [style.--curve-color]="tab.color"
               class="curve-tab">
               Kurve {{ tab.getId() }}
             </button>
@@ -37,7 +37,8 @@
       </div>
     </div>
 
-    <button class="remove-button" style="justify-content: flex-end;" (click)="curveService.removeCurveById(curveService.getCurrentCurveId())"
+    <button class="remove-button" style="justify-content: flex-end;"
+      (click)="curveService.removeCurveById(curveService.getCurrentCurveId())"
       [disabled]="curveService.getCurvesLength() === 1">
       Kurve entfernen
     </button>

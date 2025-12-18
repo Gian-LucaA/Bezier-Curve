@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { PointEditComponent } from '../input/point-edit/point-edit.component';
 import { Curve } from '../../models/curve.models';
 import { CurveService } from '../../services/curve.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-sidebar',
@@ -16,7 +17,11 @@ export class SidebarComponent {
   @Output() pointsChange = new EventEmitter<Point[]>();
   @Output() helpClick = new EventEmitter<void>();
 
-  constructor(protected curveService: CurveService) {}
+  constructor(protected curveService: CurveService, protected router: Router) {}
+
+  onImprintClick() {
+    window.open('https://www.snaphora.de/imprint');
+  }
 
   onPointChange($event: Point, index: number): void {
     this.curveService
