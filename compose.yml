@@ -1,0 +1,13 @@
+services:
+  cuv-bezier-frontend:
+    container_name: cuv-bezier-frontend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
