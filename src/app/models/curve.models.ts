@@ -224,8 +224,19 @@ export class Curve {
           return;
         }
         break;
-      default:
-        //TODO
+      default: // default termination criterion is length
+        if (len <= terminationNumber || points.length <= 2) {
+          this.lines.push({
+            x1: points[0].x,
+            y1: points[0].y,
+            x2: points[points.length - 1].x,
+            y2: points[points.length - 1].y,
+            length: len,
+            color: this.color,
+            stroke_dasharray: '0',
+          });
+          return;
+        }
         break;
     }
 
@@ -261,8 +272,9 @@ export class Curve {
         this.recursiveDeCasteljau(left, terminationNumber - 1);
         this.recursiveDeCasteljau(right, terminationNumber - 1);
         break;
-      default:
-        //TODO
+      default: // default termination criterion is length
+        this.recursiveDeCasteljau(left, terminationNumber);
+        this.recursiveDeCasteljau(right, terminationNumber);
         break;
     }
   }
