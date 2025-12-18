@@ -22,7 +22,8 @@
 
 .sidebar__scroll {
   flex: 1 1 auto;
-  overflow: auto;
+  overflow-y: auto;
+  overflow-x: hidden;
   padding-top: 0;
 }
 
